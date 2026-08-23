@@ -168,6 +168,16 @@ export function WeddingEditForm({
   const [locating, setLocating] = useState(false);
   const [locationPreview, setLocationPreview] = useState<{ lat: number; lng: number } | null>(null);
   const [previewTimezone, setPreviewTimezone] = useState<string | null>(null);
+  // The displayed timezone *name* (e.g. British Summer Time vs Greenwich
+  // Mean Time) depends on the wedding's own date, not today's - many zones
+  // including the UK's use a different name for part of the year. The date
+  // input itself stays uncontrolled (defaultValue, like the rest of this
+  // form), but this small piece of state tracks its value separately just
+  // so the label can update live as the admin retypes the date, not only
+  // after a save/reload.
+  const [eventDateForTz, setEventDateForTz] = useState(
+    wedding.event_date ? new Date(wedding.event_date) : undefined
+  );
   // The map preview's popup label used to read wedding.venue_name - a
   // server prop frozen at page load, not the live input - so re-searching
   // after editing the venue name (e.g. replacing a UK venue with a new
@@ -536,7 +546,9 @@ export function WeddingEditForm({
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm text-[var(--brand-ink-soft)]">
                   {editForm.locatedTimezonePrefix[locale]}
-                  <span className="font-medium text-foreground">{previewTimezone && formatTimezoneLabel(previewTimezone, locale)}</span>
+                  <span className="font-medium text-foreground">
+                    {previewTimezone && formatTimezoneLabel(previewTimezone, locale, eventDateForTz)}
+                  </span>
                 </p>
                 <div className="relative z-0 h-48 overflow-hidden rounded border border-[var(--brand-line)]">
                   <VenueMap
@@ -558,11 +570,18 @@ export function WeddingEditForm({
             type="datetime-local"
             name="eventDate"
             defaultValue={toDatetimeLocalValue(wedding.event_date, wedding.timezone)}
+            onChange={(e) => {
+              const iso = wallTimeToUtcIso(e.target.value, wedding.timezone);
+              setEventDateForTz(iso ? new Date(iso) : undefined);
+            }}
             className={inputClass}
           />
         </label>
         <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--brand-ink-soft)]">
-          {editForm.timezonePrefix[locale]}<span className="font-medium text-foreground">{formatTimezoneLabel(wedding.timezone, locale)}</span>
+          {editForm.timezonePrefix[locale]}
+          <span className="font-medium text-foreground">
+            {formatTimezoneLabel(wedding.timezone, locale, eventDateForTz)}
+          </span>
           <InfoTooltip text={editForm.timezoneTooltip[locale]} />
         </p>
       </EditorCard>

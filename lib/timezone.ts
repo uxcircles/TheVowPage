@@ -59,13 +59,19 @@ export function toDatetimeLocalValue(iso: string | null, timeZone: string): stri
  * 時間" for display - venue-derived timezones can be anywhere in the world,
  * so this leans on ICU's built-in zh-Hant data instead of a hand-maintained
  * translation table. Falls back to the raw identifier if the runtime's ICU
- * data doesn't cover it. */
-export function formatTimezoneLabel(timeZone: string, locale: "zh" | "en" = "zh"): string {
+ * data doesn't cover it.
+ *
+ * Defaults `date` to now, but callers with an actual wedding date should
+ * always pass it explicitly - many zones (UK included) use a different
+ * name/offset for part of the year (British Summer Time vs Greenwich Mean
+ * Time), so "now" can name the wrong one for a wedding in a different
+ * season than today. */
+export function formatTimezoneLabel(timeZone: string, locale: "zh" | "en" = "zh", date: Date = new Date()): string {
   try {
     const parts = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "zh-Hant", {
       timeZone,
       timeZoneName: "long",
-    }).formatToParts(new Date());
+    }).formatToParts(date);
     return parts.find((p) => p.type === "timeZoneName")?.value ?? timeZone;
   } catch {
     return timeZone;

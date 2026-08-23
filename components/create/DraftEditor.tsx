@@ -296,6 +296,13 @@ export function DraftEditor() {
     draft.bilingualEnabled,
   );
   const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+  // The displayed timezone *name* (e.g. British Summer Time vs Greenwich
+  // Mean Time) depends on the wedding's own date, not today's - many zones
+  // including the UK's use a different name for part of the year.
+  // formatTimezoneLabel defaults to "now" if this isn't resolvable yet
+  // (date not filled in), which is a reasonable placeholder until it is.
+  const eventDateIso = wallTimeToUtcIso(draft.eventDate, timezone);
+  const eventDateForTz = eventDateIso ? new Date(eventDateIso) : undefined;
   const [photos, setPhotos] = useState<DraftPhotos>({
     hero: null,
     family: null,
@@ -1060,7 +1067,7 @@ export function DraftEditor() {
                       <p className="text-sm text-[var(--brand-ink-soft)]">
                         {editForm.locatedTimezonePrefix[locale]}
                         <span className="font-medium text-foreground">
-                          {formatTimezoneLabel(timezone, locale)}
+                          {formatTimezoneLabel(timezone, locale, eventDateForTz)}
                         </span>
                       </p>
                       <div className="relative z-0 h-48 overflow-hidden rounded border border-[var(--brand-line)]">
@@ -1091,7 +1098,7 @@ export function DraftEditor() {
                 />
               </label>
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--brand-ink-soft)]">
-                {editForm.timezonePrefix[locale]}<span className="font-medium text-foreground">{formatTimezoneLabel(timezone, locale)}</span>
+                {editForm.timezonePrefix[locale]}<span className="font-medium text-foreground">{formatTimezoneLabel(timezone, locale, eventDateForTz)}</span>
                 <InfoTooltip
                   text={
                     timezone === DEFAULT_TIMEZONE
