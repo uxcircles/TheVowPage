@@ -30,7 +30,7 @@ export const benefits = [
     title: { zh: "免印刷、免寄送", en: "No printing, no posting" },
     description: {
       zh: "一個連結分享給所有賓客，省下印製與郵寄的時間與費用",
-      en: "Share one link with every guest, and skip the time and cost of printing and postage.",
+      en: "UK stationery and first-class stamps can easily add up to £120-£600 for a full guest list - with no guarantee every card actually arrives. Share one link instead, and skip the cost, the print run, and the risk of one going missing in the post.",
     },
   },
   {
