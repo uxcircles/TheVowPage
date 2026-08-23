@@ -1,6 +1,6 @@
 export const nav = {
   login: { zh: "登入", en: "Log in" },
-  tryFree: { zh: "免費試做喜帖", en: "Try it for free" },
+  tryFree: { zh: "免費試做喜帖", en: "Try it for £0.00" },
 };
 
 export const hero = {
@@ -10,7 +10,7 @@ export const hero = {
     zh: "融合封蠟拆封與 RSVP 回覆，輕鬆打造專屬互動喜帖",
     en: "A wax-seal envelope reveal and RSVP replies, combined into one effortless interactive invitation",
   },
-  ctaPrimary: { zh: "免費體驗試做", en: "Try it free" },
+  ctaPrimary: { zh: "免費體驗試做", en: "Try it for £0.00" },
   ctaSecondary: { zh: "欣賞範例喜帖", en: "View sample invitations" },
   screenshotAlt: { zh: "喜帖範例頁面截圖", en: "Screenshot of a sample invitation page" },
   envelopeAlt: { zh: "拆信封畫面", en: "Envelope-opening screen" },
