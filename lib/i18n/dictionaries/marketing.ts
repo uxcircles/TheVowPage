@@ -30,7 +30,7 @@ export const benefits = [
     title: { zh: "免印刷、免寄送", en: "No printing, no posting" },
     description: {
       zh: "一個連結分享給所有賓客，省下印製與郵寄的時間與費用",
-      en: "UK stationery and postage can cost £120-£600 - with no guarantee every card arrives. Share one link instead and skip it all.",
+      en: "UK printing and postage can run £5-£9 per invite - with no guarantee it arrives. Share one link instead and skip it all.",
     },
   },
   {
