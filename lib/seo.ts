@@ -10,6 +10,32 @@ const DEFAULT_OG_IMAGE = {
   height: 630,
 };
 
+/** A couple's uploaded hero photo is served at whatever resolution they
+ * uploaded it at (often several thousand px on a side, straight off a
+ * phone/DSLR) - fine for the actual invitation page, but Facebook's/other
+ * platforms' link-preview scrapers are unreliable at that size and were
+ * observed silently failing to produce any thumbnail at all for a ~3400x5100
+ * photo. Supabase Storage's on-the-fly image transformation endpoint (same
+ * bucket, /render/image/ instead of /object/) resizes it down to the
+ * standard 1200x630 OG size server-side, which is both small enough for
+ * every scraper and lets buildMetadata declare real width/height instead of
+ * omitting them for "unknown aspect ratio". Only rewrites Supabase Storage
+ * public-object URLs - anything else (e.g. the branded default og.jpg,
+ * already pre-sized) passes through unchanged. */
+function ogImageFromStorageUrl(url: string): { url: string; width: number; height: number } {
+  const OG_WIDTH = 1200;
+  const OG_HEIGHT = 630;
+  if (!url.includes("/storage/v1/object/public/")) {
+    return { url, width: OG_WIDTH, height: OG_HEIGHT };
+  }
+  const renderUrl = url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
+  return {
+    url: `${renderUrl}?width=${OG_WIDTH}&height=${OG_HEIGHT}&resize=cover&quality=80`,
+    width: OG_WIDTH,
+    height: OG_HEIGHT,
+  };
+}
+
 /** Builds a consistent title/description/OG/Twitter Metadata object for a
  * page. `path` must be the final locale-prefixed URL (e.g. "/en/terms",
  * not "/terms") so the canonical/og:url is correct - callers on the
@@ -35,14 +61,16 @@ export function buildMetadata({
    * canonical/og:url only make sense pinned to one specific page. */
   path?: string;
   locale: Locale;
-  /** Width/height are a hint for platforms that render before fetching
-   * the image - omit them for a couple's own uploaded photo (arbitrary,
-   * unknown aspect ratio) and only the default branded image sets them. */
+  /** Omit width/height for a couple's own uploaded photo (arbitrary,
+   * unrestricted resolution straight off a phone/DSLR) - resized down to
+   * the standard OG size via ogImageFromStorageUrl below, so this no
+   * longer needs a caller-supplied aspect ratio. Only the default branded
+   * image sets these itself, already pre-sized. */
   image?: { url: string; width?: number; height?: number };
   noIndex?: boolean;
 }): Metadata {
   const url = path ? `${SITE_URL}${path}` : undefined;
-  const ogImage = image ?? DEFAULT_OG_IMAGE;
+  const ogImage = image ? (image.width && image.height ? image : ogImageFromStorageUrl(image.url)) : DEFAULT_OG_IMAGE;
   return {
     title,
     description,
