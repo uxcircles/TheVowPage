@@ -41,10 +41,10 @@ export default function robots(): MetadataRoute.Robots {
         // keeps crawlers from wasting time on 401s.
         disallow: ["/w/", "/dashboard"],
       },
-      {
-        userAgent: LINK_PREVIEW_BOT_USER_AGENTS,
-        allow: "/",
-      },
+      // One block per bot (not one block with a stacked User-agent list) -
+      // some parsers, Facebook's included per unconfirmed reports, only
+      // reliably apply rules grouped under a single User-agent line.
+      ...LINK_PREVIEW_BOT_USER_AGENTS.map((userAgent) => ({ userAgent, allow: "/" })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
