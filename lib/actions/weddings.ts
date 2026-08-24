@@ -45,6 +45,7 @@ export async function createWedding() {
       // start with Chinese-only labels.
       groom_label: defaultGroomLabel(locale),
       bride_label: defaultBrideLabel(locale),
+      primary_locale: locale,
     })
     .select("id")
     .single();

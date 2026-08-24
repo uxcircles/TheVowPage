@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { ClassicTemplateData, ContentEn, ScheduleItem } from "@/components/templates/classic/types";
 import type { Tables } from "@/lib/supabase/database.types";
+import type { Locale } from "@/lib/i18n/shared";
 
 // The [weddingId] layout and each of its edit/guests/rsvps pages all
 // independently re-fetched this same row just to re-verify ownership -
@@ -22,7 +23,7 @@ export const getOwnedWedding = cache(async (weddingId: string): Promise<Tables<"
 });
 
 export type PublicWeddingResult =
-  | { status: "ok"; data: ClassicTemplateData; isDemo: boolean }
+  | { status: "ok"; data: ClassicTemplateData; isDemo: boolean; primaryLocale: Locale }
   | { status: "not_found" }
   | { status: "expired" };
 
@@ -96,5 +97,10 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
     bilingualEnabled: wedding.bilingual_enabled,
     contentEn: (wedding.content_en as ContentEn | null) ?? {},
   };
-  return { status: "ok", data, isDemo: wedding.is_demo };
+  return {
+    status: "ok",
+    data,
+    isDemo: wedding.is_demo,
+    primaryLocale: wedding.primary_locale === "en" ? "en" : "zh",
+  };
 });

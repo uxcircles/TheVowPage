@@ -1,31 +1,12 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { LINK_PREVIEW_BOT_USER_AGENTS } from "@/lib/linkPreviewBots";
 
-// Link-preview/share bots that need to actually fetch a /w/[slug] page to
-// build the og:image/title/description card the couple sees when *they*
-// paste their own link somewhere - unlike a real search-engine crawler,
-// these don't index anything on their own, and the page's own per-page
-// noIndex (see generateMetadata in app/(app)/w/[slug]/page.tsx) still
-// applies regardless of whether the fetch happens. Facebook in particular
-// enforces this robots.txt disallow rather than just ignoring it as
-// advisory - confirmed live via the Sharing Debugger, which reported a 403
-// "Bad Response Code" with "could be due to a robots.txt block" for
-// wedding-Joe-Lillian-Smith before this allowlist existed.
-const LINK_PREVIEW_BOT_USER_AGENTS = [
-  "facebookexternalhit",
-  "Facebot",
-  "Twitterbot",
-  "LinkedInBot",
-  "Slackbot",
-  "Slackbot-LinkExpanding",
-  "WhatsApp",
-  "TelegramBot",
-  "Discordbot",
-  "redditbot",
-  "Pinterestbot",
-  "Applebot",
-  "SkypeUriPreview",
-];
+// Facebook in particular enforces this robots.txt disallow rather than
+// just ignoring it as advisory - confirmed live via the Sharing Debugger,
+// which reported a 403 "Bad Response Code" with "could be due to a
+// robots.txt block" for wedding-Joe-Lillian-Smith before this allowlist
+// existed.
 
 export default function robots(): MetadataRoute.Robots {
   return {

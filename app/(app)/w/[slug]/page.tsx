@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { EB_Garamond } from "next/font/google";
 import { ClassicTemplate } from "@/components/templates/classic/ClassicTemplate";
@@ -10,6 +11,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import type { Locale } from "@/lib/i18n/shared";
 import { expiredNoticeCopy, tryDesignCopy } from "@/lib/i18n/dictionaries/template";
 import { buildMetadata } from "@/lib/seo";
+import { isLinkPreviewBot } from "@/lib/linkPreviewBots";
 
 const displayFont = EB_Garamond({ subsets: ["latin"], weight: ["400", "500"] });
 
@@ -135,7 +137,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [result, locale] = await Promise.all([getPublicWeddingData(slug), getLocale()]);
+  const [result, requestHeaders] = await Promise.all([getPublicWeddingData(slug), headers()]);
 
   // A wedding's own OG image/title is real content someone might share -
   // still worth good link-preview copy even once expired or if the slug
@@ -144,6 +146,7 @@ export async function generateMetadata({
   // (date, venue address), not something that should turn up in Google
   // for a stranger searching the couple's names.
   if (result.status !== "ok") {
+    const locale = await getLocale();
     return buildMetadata({
       title: weddingOgCopy.notFoundTitle[locale],
       description: weddingOgCopy.notFoundDescription[locale],
@@ -153,6 +156,20 @@ export async function generateMetadata({
     });
   }
 
+  // Real visitors get their usual cookie-resolved locale (unchanged from
+  // before). Link-preview bots (Facebook, WhatsApp, etc.) can't be told
+  // apart from a cookieless first-time visitor via the locale cookie alone
+  // - proxy.ts stamps a same-request default onto every first visit, so by
+  // the time this runs there's always a cookie value, even for a crawler
+  // that sent no Accept-Language header (see the note on getLocale()). So
+  // OG language is decided by User-Agent instead: known bots get the
+  // wedding's own primary_locale (the locale it was created in), so a
+  // couple who built their invitation in English gets an English preview
+  // card rather than one that depends on what a bot's Accept-Language
+  // happened to resolve to.
+  const locale = isLinkPreviewBot(requestHeaders.get("user-agent"))
+    ? result.primaryLocale
+    : await getLocale();
   const {
     groomName,
     groomLabel,

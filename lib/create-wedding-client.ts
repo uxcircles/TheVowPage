@@ -146,6 +146,7 @@ export async function saveDraftAsWedding(
       show_rsvp: draft.showRsvp,
       bilingual_enabled: draft.bilingualEnabled,
       content_en: { ...draft.contentEn, schedule: scheduleRows.map((row) => ({ event: row.eventEn })) },
+      primary_locale: locale,
     })
     .select("id")
     .single();

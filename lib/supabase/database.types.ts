@@ -180,6 +180,7 @@ export type Database = {
           owner_id: string
           paid_at: string | null
           plan: string
+          primary_locale: string
           schedule: Json
           seal: string
           show_dress_code: boolean
@@ -224,6 +225,7 @@ export type Database = {
           owner_id: string
           paid_at?: string | null
           plan?: string
+          primary_locale?: string
           schedule?: Json
           seal?: string
           show_dress_code?: boolean
@@ -268,6 +270,7 @@ export type Database = {
           owner_id?: string
           paid_at?: string | null
           plan?: string
+          primary_locale?: string
           schedule?: Json
           seal?: string
           show_dress_code?: boolean
