@@ -4,7 +4,7 @@ export const nav = {
 };
 
 export const hero = {
-  badge: { zh: "開幕限定・前 20 組新人獨享優惠", en: "Launch offer · Exclusive for our first 20 couples" },
+  badge: { zh: "開幕限定・輸入 OFFER999 現折至 £9.99", en: "Launch offer · Code OFFER999 for £9.99" },
   title: { zh: "親手打造，專屬於你們的質感喜帖", en: "Beautifully crafted, uniquely yours" },
   subtitle: {
     zh: "融合封蠟拆封與 RSVP 回覆，輕鬆打造專屬互動喜帖",
