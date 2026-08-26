@@ -56,6 +56,27 @@ export type Database = {
           },
         ]
       }
+      preview_leads: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          locale: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          locale?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          locale?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

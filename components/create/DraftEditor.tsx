@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthModal } from "./AuthModal";
+import { PreviewEmailGate } from "./PreviewEmailGate";
 import { createClient } from "@/lib/supabase/client";
 import {
   saveDraftAsWedding,
@@ -48,6 +49,9 @@ import {
 import type { User } from "@supabase/supabase-js";
 
 const STORAGE_KEY = "wedding-draft-content";
+// Set once this browser has left an email to unlock a preview - avoids
+// asking again on every subsequent preview click in the same session.
+const PREVIEW_UNLOCKED_KEY = "preview-lead-captured";
 const DEFAULT_TIMEZONE = "Asia/Taipei";
 
 const EMPTY_DRAFT: DraftContent = {
@@ -310,6 +314,7 @@ export function DraftEditor() {
     moments: [],
   });
   const [showAuth, setShowAuth] = useState(false);
+  const [showPreviewGate, setShowPreviewGate] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   // Independent from the visitor's own site locale (`locale` above) -
   // overrides only the preview's own LocaleProvider below, same as
@@ -579,6 +584,14 @@ export function DraftEditor() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPreview]);
+
+  function openPreview() {
+    setShowPreview(true);
+    // The preview swaps in fresh content under the same window scroll
+    // position, so without this it can open wherever the editor form
+    // happened to be scrolled to instead of the envelope at the top.
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   // The Classic template's scroll-driven animations (moments photo stack,
   // schedule reveal) all read window.scrollY / document scroll height -
@@ -1311,12 +1324,11 @@ export function DraftEditor() {
               <button
                 type="button"
                 onClick={() => {
-                  setShowPreview(true);
-                  // The preview swaps in fresh content under the same
-                  // window scroll position, so without this it can open
-                  // wherever the editor form happened to be scrolled to
-                  // instead of the envelope at the top.
-                  window.scrollTo({ top: 0, behavior: "instant" });
+                  if (localStorage.getItem(PREVIEW_UNLOCKED_KEY)) {
+                    openPreview();
+                  } else {
+                    setShowPreviewGate(true);
+                  }
                 }}
                 className="rounded bg-[var(--brand-gold)] px-6 py-2.5 text-white transition-opacity hover:opacity-90"
               >
@@ -1332,6 +1344,17 @@ export function DraftEditor() {
             onAuthenticated={(user) => {
               setShowAuth(false);
               finalizeSave(user);
+            }}
+          />
+        )}
+
+        {showPreviewGate && (
+          <PreviewEmailGate
+            onClose={() => setShowPreviewGate(false)}
+            onUnlocked={() => {
+              localStorage.setItem(PREVIEW_UNLOCKED_KEY, "1");
+              setShowPreviewGate(false);
+              openPreview();
             }}
           />
         )}

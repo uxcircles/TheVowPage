@@ -13,6 +13,16 @@ export const authCopy = {
   and: { zh: "與", en: "and" },
 };
 
+export const previewGateCopy = {
+  title: { zh: "留下 Email，查看預覽", en: "Enter your email to preview" },
+  body: {
+    zh: "不用註冊、不用密碼，馬上看到喜帖成品，我們也會不定期寄送優惠與新功能通知給你。",
+    en: "No account or password needed - see your invitation right away. We'll also send you occasional offers and product updates.",
+  },
+  submit: { zh: "查看預覽", en: "View preview" },
+  submitPending: { zh: "處理中...", en: "Loading..." },
+};
+
 export const loginCopy = {
   subtitle: { zh: "登入你的帳號", en: "Log in to your account" },
   submit: { zh: "登入", en: "Log in" },
