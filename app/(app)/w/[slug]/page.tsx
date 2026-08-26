@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { EB_Garamond } from "next/font/google";
 import { ClassicTemplate } from "@/components/templates/classic/ClassicTemplate";
+import { VowPlayTemplate } from "@/components/templates/vowplay/VowPlayTemplate";
 import { localizedText } from "@/components/templates/classic/types";
 import { getPublicWeddingData } from "@/lib/weddings";
 import { headingFont } from "@/lib/fonts";
@@ -225,7 +226,11 @@ export default async function PublicWeddingPage({
 
   return (
     <>
-      <ClassicTemplate data={result.data} />
+      {result.templateId === "vowplay" ? (
+        <VowPlayTemplate data={result.data} vowplayPhotos={result.vowplayPhotos} locale={locale} />
+      ) : (
+        <ClassicTemplate data={result.data} />
+      )}
       {result.isDemo && (
         <TryThisDesignCta
           theme={result.data.theme}

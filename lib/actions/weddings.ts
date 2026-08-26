@@ -157,6 +157,7 @@ export async function updateWeddingContent(
       venue_lat: venueLat,
       venue_lng: venueLng,
       schedule,
+      template_id: String(formData.get("templateId") ?? "classic").trim() || "classic",
       theme: String(formData.get("theme") ?? "gold").trim(),
       seal: String(formData.get("seal") ?? "calla").trim(),
       moments_style: String(formData.get("momentsStyle") ?? "stack").trim(),

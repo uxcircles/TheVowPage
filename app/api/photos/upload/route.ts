@@ -7,7 +7,7 @@ import { validatePhotoFile, MAX_MOMENT_PHOTOS } from "@/lib/photoLimits";
 // this directly and get real upload-progress events - see
 // lib/uploadPhotoWithProgress.ts for why. Otherwise this does the same
 // auth/ownership/DB-bookkeeping the old uploadWeddingPhoto Server Action did.
-const SINGLE_PHOTO_KINDS = new Set(["hero", "family", "footer"]);
+const SINGLE_PHOTO_KINDS = new Set(["hero", "family", "footer", "bride", "groom", "couple"]);
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();

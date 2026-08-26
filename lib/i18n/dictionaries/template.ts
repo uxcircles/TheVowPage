@@ -113,6 +113,37 @@ export const tryDesignCopy = {
   cta: { zh: "套用此設計，開始編輯", en: "Use this design, start editing" },
 };
 
+// VowPlay template - Netflix-style browsing UI. Distinct chrome from
+// Classic's (different tone/format entirely), so kept as its own block
+// rather than folded into the copy above.
+export const vowplayCopy = {
+  brand: { zh: "VOWPLAY", en: "VOWPLAY" },
+  whoScreen: { zh: "誰要來看這場婚禮？", en: "Who's watching the wedding?" },
+  profileBride: { zh: "女方親友", en: "Bride's Side" },
+  profileGroom: { zh: "男方親友", en: "Groom's Side" },
+  profileCouple: { zh: "雙方親友", en: "Both Sides" },
+  profileAdd: { zh: "新增身份", en: "Add Yourself" },
+  addIdentityPrompt: { zh: "你是新人的...", en: "You are the couple's..." },
+  addIdentityPlaceholder: { zh: "例如：大學同學", en: "e.g. College friend" },
+  addIdentityConfirm: { zh: "確認", en: "Confirm" },
+  heroEyebrow: { zh: "VOWPLAY 原創 · 誠摯邀請", en: "A VOWPLAY ORIGINAL · YOU'RE INVITED" },
+  watchStory: { zh: "觀看我們的故事", en: "Watch Our Story" },
+  receptionInfo: { zh: "宴會資訊", en: "Reception Info" },
+  noMoments: { zh: "還沒有上傳照片", en: "No photos uploaded yet" },
+  closeAria: { zh: "關閉", en: "Close" },
+  prevAria: { zh: "上一張", en: "Previous photo" },
+  nextAria: { zh: "下一張", en: "Next photo" },
+  venueLabel: { zh: "地點", en: "Venue" },
+  dateLabel: { zh: "日期", en: "Date" },
+  dressCodeLabel: { zh: "服裝規定", en: "Dress code" },
+  programLabel: { zh: "流程", en: "Programme" },
+  addToCalendar: { zh: "加入行事曆", en: "Add to calendar" },
+  googleCalendar: { zh: "Google 日曆", en: "Google Calendar" },
+  appleOutlook: { zh: "Apple / Outlook", en: "Apple / Outlook" },
+  rsvpButton: { zh: "填寫 RSVP", en: "RSVP" },
+  switchProfile: { zh: "切換身份", en: "Switch profile" },
+};
+
 export const notFoundCopy = {
   title: { zh: "這份喜帖不存在，或尚未公開", en: "This invitation doesn't exist, or hasn't been published yet" },
   body1: { zh: "可能是連結有誤，或喜帖還在準備中、尚未發布。", en: "The link may be incorrect, or the invitation is still being prepared." },

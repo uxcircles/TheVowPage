@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { ClassicTemplateData, ContentEn, ScheduleItem } from "@/components/templates/classic/types";
+import type { VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
 import type { Tables } from "@/lib/supabase/database.types";
 import type { Locale } from "@/lib/i18n/shared";
 
@@ -23,7 +24,14 @@ export const getOwnedWedding = cache(async (weddingId: string): Promise<Tables<"
 });
 
 export type PublicWeddingResult =
-  | { status: "ok"; data: ClassicTemplateData; isDemo: boolean; primaryLocale: Locale }
+  | {
+      status: "ok";
+      data: ClassicTemplateData;
+      vowplayPhotos: VowplayPhotos;
+      isDemo: boolean;
+      primaryLocale: Locale;
+      templateId: string;
+    }
   | { status: "not_found" }
   | { status: "expired" };
 
@@ -61,6 +69,9 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
   const heroPhoto = photos?.find((p) => p.kind === "hero");
   const familyPhoto = photos?.find((p) => p.kind === "family");
   const footerPhoto = photos?.find((p) => p.kind === "footer");
+  const bridePhoto = photos?.find((p) => p.kind === "bride");
+  const groomPhoto = photos?.find((p) => p.kind === "groom");
+  const couplePhoto = photos?.find((p) => p.kind === "couple");
   const moments = (photos ?? []).filter((p) => p.kind === "moment");
 
   const data: ClassicTemplateData = {
@@ -100,7 +111,13 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
   return {
     status: "ok",
     data,
+    vowplayPhotos: {
+      bride: bridePhoto ? publicUrl(bridePhoto.storage_path) : null,
+      groom: groomPhoto ? publicUrl(groomPhoto.storage_path) : null,
+      couple: couplePhoto ? publicUrl(couplePhoto.storage_path) : null,
+    },
     isDemo: wedding.is_demo,
     primaryLocale: wedding.primary_locale === "en" ? "en" : "zh",
+    templateId: wedding.template_id,
   };
 });
