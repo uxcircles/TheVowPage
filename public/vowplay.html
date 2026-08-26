@@ -1352,6 +1352,23 @@ function toggleLang(){
 
 function img(key){ return (typeof VOWFLIX_IMG !== "undefined" && VOWFLIX_IMG[key]) || ""; }
 
+function applyAvatarPhoto(el, p){
+  el.style.backgroundImage = "";
+  el.style.backgroundPosition = "";
+  el.style.backgroundSize = "";
+  el.style.backgroundRepeat = "";
+  el.classList.remove("has-photo");
+  if(p.photo && img(p.photo)){
+    el.style.backgroundImage = `url("${img(p.photo)}")`;
+    el.style.backgroundPosition = p.photoPos || "center";
+    el.style.backgroundSize = "cover";
+    el.style.backgroundRepeat = "no-repeat";
+    el.classList.add("has-photo");
+    el.textContent = "";
+  } else {
+    el.textContent = p.glyph;
+  }
+}
 function renderProfiles(){
   const grid = document.getElementById("profile-grid");
   grid.innerHTML = "";
@@ -1362,15 +1379,7 @@ function renderProfiles(){
     btn.onclick = (e)=> p.isAdd ? openCustomIdentity() : selectProfile(p.id, e);
     const av = document.createElement("div");
     av.className = "avatar icon-tile group-" + p.group;
-    if(p.photo && img(p.photo)){
-      av.style.backgroundImage = `url("${img(p.photo)}")`;
-      av.style.backgroundPosition = p.photoPos || "center";
-      av.style.backgroundSize = "cover";
-      av.style.backgroundRepeat = "no-repeat";
-      av.classList.add("has-photo");
-    } else {
-      av.textContent = p.glyph;
-    }
+    applyAvatarPhoto(av, p);
     av.setAttribute("role", "img");
     av.setAttribute("aria-label", p[currentLang]);
     const frame = document.createElement("div");
@@ -1406,8 +1415,8 @@ function enterProfile(profile, origin, historyMode){
   document.getElementById("profile-screen").style.display = "none";
 
   currentDeck = localizeDeck(CONTENT[profile.deck], currentLang);
-  document.getElementById("who-avatar").textContent = profile.glyph;
   document.getElementById("who-avatar").className = "icon-tile group-" + profile.group;
+  applyAvatarPhoto(document.getElementById("who-avatar"), profile);
   document.getElementById("who-name").textContent = profile[currentLang];
   document.getElementById("hero-img").src = img(currentDeck.heroImg);
   document.getElementById("hero-title").textContent = currentDeck.title;
