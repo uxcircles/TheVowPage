@@ -81,6 +81,7 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
     momentsStyle: wedding.moments_style,
     groomName: wedding.groom_name,
     brideName: wedding.bride_name,
+    tagline: wedding.tagline,
     groomLabel: wedding.groom_label,
     brideLabel: wedding.bride_label,
     groomParents: wedding.groom_parents,

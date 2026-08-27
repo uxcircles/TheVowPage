@@ -104,6 +104,7 @@ export async function updateWeddingContent(
     dressCode: String(formData.get("en_dressCode") ?? "").trim(),
     thanksMessage: String(formData.get("en_thanksMessage") ?? "").trim(),
     schedule: scheduleEn,
+    tagline: String(formData.get("en_tagline") ?? "").trim(),
   };
 
   const venueName = String(formData.get("venueName") ?? "").trim();
@@ -167,6 +168,7 @@ export async function updateWeddingContent(
       show_dress_code: formData.get("showDressCode") === "on",
       show_rsvp: formData.get("showRsvp") === "on",
       thanks_message: String(formData.get("thanksMessage") ?? "").trim(),
+      tagline: String(formData.get("tagline") ?? "").trim(),
       bilingual_enabled: formData.get("bilingualEnabled") === "on",
       content_en: contentEn,
     })

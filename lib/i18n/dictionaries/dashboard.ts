@@ -16,6 +16,12 @@ export const editForm = {
     dressCode: { zh: "服裝建議", en: "Dress Code" },
     rsvp: { zh: "RSVP 回覆出席", en: "RSVP" },
     thanks: { zh: "感謝詞", en: "Thank-You Message" },
+    // VowPlay only - the short line under the couple's names.
+    tagline: { zh: "標語", en: "Tagline" },
+  },
+  taglinePlaceholder: {
+    zh: "在麥田與夕陽之間，我們說了願意。",
+    en: "Between wheat fields and sunset, we said yes.",
   },
   show: { zh: "顯示", en: "Show" },
   groomLabelField: { zh: "稱謂（例如：新郎、新人一）", en: "Label (e.g. Groom, Partner 1)" },

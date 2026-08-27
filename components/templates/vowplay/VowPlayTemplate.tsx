@@ -38,6 +38,8 @@ export function VowPlayTemplate({
   const venueNameDisplay = localizedText(data.venueName, data.contentEn.venueName, locale, data.bilingualEnabled);
   const venueHallDisplay = localizedText(data.venueHall, data.contentEn.venueHall, locale, data.bilingualEnabled);
   const dressCodeDisplay = localizedText(data.dressCode, data.contentEn.dressCode, locale, data.bilingualEnabled);
+  const taglineDisplay =
+    localizedText(data.tagline, data.contentEn.tagline, locale, data.bilingualEnabled) || vowplayCopy.taglineFallback[locale];
   const thanksDisplay =
     localizedText(data.thanksMessage, data.contentEn.thanksMessage, locale, data.bilingualEnabled) ||
     THANKS_MESSAGE_FALLBACK[locale];
@@ -266,6 +268,7 @@ export function VowPlayTemplate({
         <h1 className="text-4xl font-bold sm:text-6xl">
           {brideDisplay} {locale === "en" ? "&" : "＆"} {groomDisplay}
         </h1>
+        <p className="max-w-xl italic text-[#f4ead2]/85">{taglineDisplay}</p>
         {eventDate && <p className="text-sm text-[#f4ead2]/80">{dateDisplay}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
           <button

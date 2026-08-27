@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -55,6 +55,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      preview_leads: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          locale: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          locale?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          locale?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -190,6 +211,7 @@ export type Database = {
           slug: string
           status: string
           stripe_checkout_session_id: string | null
+          tagline: string
           template_id: string
           thanks_message: string
           theme: string
@@ -235,6 +257,7 @@ export type Database = {
           slug: string
           status?: string
           stripe_checkout_session_id?: string | null
+          tagline?: string
           template_id?: string
           thanks_message?: string
           theme?: string
@@ -280,6 +303,7 @@ export type Database = {
           slug?: string
           status?: string
           stripe_checkout_session_id?: string | null
+          tagline?: string
           template_id?: string
           thanks_message?: string
           theme?: string

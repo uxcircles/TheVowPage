@@ -72,7 +72,17 @@ export function TemplateChoicePicker({
           </svg>
         </div>
       </div>
-      {templateId === "classic" && <WeddingStylePicker defaultTheme={defaultTheme} defaultSeal={defaultSeal} />}
+      {/* CSS-hidden rather than unmounted while VowPlay is selected: theme/
+          seal each hold a hidden input wired into WeddingEditForm's <form>
+          via the `form=` attribute. Unmounting would drop those inputs from
+          the submission entirely, and updateWeddingContent's `?? "gold"` /
+          `?? "calla"` fallbacks would then silently overwrite whatever
+          colour/seal the couple had actually chosen on Classic - exactly
+          the bug this same reasoning already fixed for momentsStyle (see
+          ClassicOnly's comment). */}
+      <div className={templateId === "classic" ? "" : "hidden"}>
+        <WeddingStylePicker defaultTheme={defaultTheme} defaultSeal={defaultSeal} />
+      </div>
     </div>
   );
 }

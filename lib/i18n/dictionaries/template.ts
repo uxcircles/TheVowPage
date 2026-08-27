@@ -127,6 +127,7 @@ export const vowplayCopy = {
   addIdentityPlaceholder: { zh: "例如：大學同學", en: "e.g. College friend" },
   addIdentityConfirm: { zh: "確認", en: "Confirm" },
   heroEyebrow: { zh: "VOWPLAY 原創 · 誠摯邀請", en: "A VOWPLAY ORIGINAL · YOU'RE INVITED" },
+  taglineFallback: { zh: "誠摯邀請您見證我們的故事", en: "You're invited to witness our story" },
   watchStory: { zh: "觀看我們的故事", en: "Watch Our Story" },
   receptionInfo: { zh: "宴會資訊", en: "Reception Info" },
   noMoments: { zh: "還沒有上傳照片", en: "No photos uploaded yet" },

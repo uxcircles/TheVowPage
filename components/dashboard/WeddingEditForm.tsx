@@ -13,6 +13,7 @@ import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useToast } from "@/components/ui/Toast";
 import { VenueMap } from "@/components/templates/classic/VenueMap";
 import { useEditSaveBar, useEditPreview, useSetDirty, type PreviewSnapshot } from "@/components/dashboard/WeddingChrome";
+import { useTemplateId } from "@/components/dashboard/TemplateIdContext";
 import type { VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { editForm } from "@/lib/i18n/dictionaries/dashboard";
@@ -62,6 +63,16 @@ export function WeddingEditForm({
   vowplayPhotos: VowplayPhotos;
 }) {
   const locale = useLocale();
+  // Custom role labels (新郎/新娘 → e.g. "新人一/新人二") and the parents/
+  // parents-relation section are Classic's formal-invitation conventions -
+  // confirmed unused by reading VowPlayTemplate.tsx (it renders names
+  // directly, no label prefix, and has no parents concept at all). Hidden
+  // (className, not unmounted) rather than removed so their values keep
+  // submitting normally - same "stays mounted, just hidden" reasoning as
+  // showFamily/showSchedule/showDressCode below, just driven by template
+  // choice instead of a per-section toggle.
+  const { templateId } = useTemplateId();
+  const isClassic = templateId === "classic";
   // Same "which language renders on top" rule as BilingualField, for the
   // one place (schedule rows) that hand-rolls its own pill markup instead
   // of going through that shared component - see BilingualField's own
@@ -253,6 +264,7 @@ export function WeddingEditForm({
       momentsStyle: String(fd.get("momentsStyle") ?? wedding.moments_style),
       groomName: String(fd.get("groomName") ?? ""),
       brideName: String(fd.get("brideName") ?? ""),
+      tagline: String(fd.get("tagline") ?? ""),
       groomLabel: groomLabel || defaultGroomLabelText,
       brideLabel: brideLabel || defaultBrideLabelText,
       groomParents: String(fd.get("groomParents") ?? ""),
@@ -292,6 +304,7 @@ export function WeddingEditForm({
         dressCode: String(fd.get("en_dressCode") ?? ""),
         thanksMessage: String(fd.get("en_thanksMessage") ?? ""),
         schedule: scheduleRows.map((row) => ({ event: row.eventEn })),
+        tagline: String(fd.get("en_tagline") ?? ""),
       },
     };
     return { templateId, data, vowplayPhotos };
@@ -336,33 +349,36 @@ export function WeddingEditForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Editable role labels (default 新郎/新娘) so the invitation can
               read correctly for same-sex couples too, e.g. "新人一/新人二" -
-              they double as the field labels below via live state. */}
-          <BilingualField
-            label={editForm.groomLabelField[locale]}
-            bilingual={bilingual}
-            zhInput={
-              <input
-                name="groomLabel"
-                value={groomLabel}
-                onChange={(e) => setGroomLabel(e.target.value)}
-                className={inputClass}
-              />
-            }
-            enInput={<input name="en_groomLabel" defaultValue={contentEn.groomLabel ?? ""} className={inputClass} />}
-          />
-          <BilingualField
-            label={editForm.brideLabelField[locale]}
-            bilingual={bilingual}
-            zhInput={
-              <input
-                name="brideLabel"
-                value={brideLabel}
-                onChange={(e) => setBrideLabel(e.target.value)}
-                className={inputClass}
-              />
-            }
-            enInput={<input name="en_brideLabel" defaultValue={contentEn.brideLabel ?? ""} className={inputClass} />}
-          />
+              they double as the field labels below via live state. Classic
+              only - VowPlay renders names directly with no label prefix. */}
+          <div className={isClassic ? "contents" : "hidden"}>
+            <BilingualField
+              label={editForm.groomLabelField[locale]}
+              bilingual={bilingual}
+              zhInput={
+                <input
+                  name="groomLabel"
+                  value={groomLabel}
+                  onChange={(e) => setGroomLabel(e.target.value)}
+                  className={inputClass}
+                />
+              }
+              enInput={<input name="en_groomLabel" defaultValue={contentEn.groomLabel ?? ""} className={inputClass} />}
+            />
+            <BilingualField
+              label={editForm.brideLabelField[locale]}
+              bilingual={bilingual}
+              zhInput={
+                <input
+                  name="brideLabel"
+                  value={brideLabel}
+                  onChange={(e) => setBrideLabel(e.target.value)}
+                  className={inputClass}
+                />
+              }
+              enInput={<input name="en_brideLabel" defaultValue={contentEn.brideLabel ?? ""} className={inputClass} />}
+            />
+          </div>
           <BilingualField
             label={`${groomLabel || defaultGroomLabelText}${editForm.nameSuffix[locale]}`}
             bilingual={bilingual}
@@ -378,6 +394,31 @@ export function WeddingEditForm({
         </div>
       </EditorCard>
 
+      <div className={isClassic ? "hidden" : ""}>
+        <EditorCard title={editForm.sections.tagline[locale]}>
+          <BilingualField
+            bilingual={bilingual}
+            zhInput={
+              <input
+                name="tagline"
+                defaultValue={wedding.tagline}
+                placeholder={editForm.taglinePlaceholder.zh}
+                className={`${inputClass} min-w-0 flex-1`}
+              />
+            }
+            enInput={
+              <input
+                name="en_tagline"
+                defaultValue={contentEn.tagline ?? ""}
+                placeholder={editForm.taglinePlaceholder.en}
+                className={`${inputClass} min-w-0 flex-1`}
+              />
+            }
+          />
+        </EditorCard>
+      </div>
+
+      <div className={isClassic ? "" : "hidden"}>
       <EditorCard
         title={editForm.sections.family[locale]}
         action={<Toggle checked={showFamily} onChange={setShowFamily} label={editForm.show[locale]} />}
@@ -466,6 +507,7 @@ export function WeddingEditForm({
         </div>
         {!showFamily && <HiddenSectionHint />}
       </EditorCard>
+      </div>
 
       <EditorCard title={editForm.sections.venue[locale]}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

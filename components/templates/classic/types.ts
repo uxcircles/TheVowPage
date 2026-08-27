@@ -31,6 +31,14 @@ export type ContentEn = {
   dressCode?: string;
   thanksMessage?: string;
   schedule?: { event?: string }[];
+  // VowPlay-only (Classic has no equivalent, doesn't render it) - the short
+  // line under the couple's names, e.g. "Between wheat fields and sunset,
+  // we said yes." Lives here rather than a separate side-channel because
+  // it's exactly the same primary/EN-override shape as every other field
+  // above, just unread by one of the two templates - same relationship as
+  // ClassicTemplateData.familyPhotoUrl going the other way (VowPlay ignores
+  // it, Classic doesn't).
+  tagline?: string;
 };
 
 // Falls back to the primary text whenever bilingual is off, the guest is
@@ -80,6 +88,8 @@ export type ClassicTemplateData = {
   momentsStyle: string;
   groomName: string;
   brideName: string;
+  // VowPlay-only, see ContentEn.tagline's comment - Classic never reads this.
+  tagline: string;
   groomLabel: string;
   brideLabel: string;
   groomParents: string;

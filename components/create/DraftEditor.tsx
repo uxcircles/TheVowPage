@@ -540,6 +540,10 @@ export function DraftEditor() {
       momentsStyle: draft.momentsStyle,
       groomName: draft.groomName,
       brideName: draft.brideName,
+      // /create always previews Classic - a fresh wedding starts as Classic
+      // by default, VowPlay is only chosen later in the dashboard - so this
+      // is just satisfying ClassicTemplateData's shape, not real content.
+      tagline: "",
       groomLabel: draft.groomLabel || defaultGroomLabelText,
       brideLabel: draft.brideLabel || defaultBrideLabelText,
       groomParents: draft.groomParents,
