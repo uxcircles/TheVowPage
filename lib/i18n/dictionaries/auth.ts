@@ -16,8 +16,8 @@ export const authCopy = {
 export const previewGateCopy = {
   title: { zh: "留下 Email，查看預覽", en: "Enter your email to preview" },
   body: {
-    zh: "不用註冊、不用密碼，馬上看到喜帖成品，我們也會不定期寄送優惠與新功能通知給你。",
-    en: "No account or password needed - see your invitation right away. We'll also send you occasional offers and product updates.",
+    zh: "不用註冊、不用密碼，立即看到喜帖成品。",
+    en: "No account needed - see your invitation right away.",
   },
   submit: { zh: "查看預覽", en: "View preview" },
   submitPending: { zh: "處理中...", en: "Loading..." },
