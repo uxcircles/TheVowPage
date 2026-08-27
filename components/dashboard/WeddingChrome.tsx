@@ -19,6 +19,7 @@ import { setWeddingStatus } from "@/lib/actions/weddings";
 import { createCheckoutSession } from "@/lib/actions/billing";
 import { ClassicTemplate } from "@/components/templates/classic/ClassicTemplate";
 import { localizedText, type ClassicTemplateData } from "@/components/templates/classic/types";
+import { VowPlayTemplate, type VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
 import { AccountMenu } from "@/components/dashboard/AccountMenu";
 import { LocaleProvider, useLocale } from "@/components/i18n/LocaleProvider";
 import { PreviewLocaleToggle } from "@/components/ui/PreviewLocaleToggle";
@@ -52,7 +53,12 @@ type SaveBarState = {
   success?: boolean;
 } | null;
 
-type PreviewSnapshotFn = (() => ClassicTemplateData) | null;
+export type PreviewSnapshot = {
+  templateId: string;
+  data: ClassicTemplateData;
+  vowplayPhotos: VowplayPhotos;
+};
+type PreviewSnapshotFn = (() => PreviewSnapshot) | null;
 
 const EditChromeContext = createContext<{
   saveBar: SaveBarState;
@@ -83,13 +89,14 @@ export function useEditSaveBar(
 }
 
 /** Lets the edit form register a function that snapshots its current
- * (possibly unsaved) field values into ClassicTemplateData, so "預覽喜帖"
+ * (possibly unsaved) field values into a PreviewSnapshot (template choice +
+ * ClassicTemplateData + VowPlay's extra guest-picker photos), so "預覽喜帖"
  * can show a live draft preview - matching /create's behavior - instead of
  * only ever showing the last-saved public page. Only registered while the
  * 內容編輯 tab is mounted; other tabs have nothing to preview, so the
  * button (and the whole bottom bar, once that's all it held) just doesn't
  * render there. */
-export function useEditPreview(getSnapshot: () => ClassicTemplateData) {
+export function useEditPreview(getSnapshot: () => PreviewSnapshot) {
   const setPreviewSnapshot = useContext(EditChromeContext)?.setPreviewSnapshot;
   // Registration only needs to happen once (see useEditSaveBar above for why
   // depending on setSaveBar/setPreviewSnapshot itself avoids re-registering
@@ -193,7 +200,7 @@ export function WeddingChrome({
     () => ({ saveBar, setSaveBar, setPreviewSnapshot, setDirty }),
     [saveBar],
   );
-  const [previewData, setPreviewData] = useState<ClassicTemplateData | null>(
+  const [previewData, setPreviewData] = useState<PreviewSnapshot | null>(
     null,
   );
   // Independent from the admin's own site locale (`locale` above) -
@@ -321,7 +328,7 @@ export function WeddingChrome({
             >
               {chromeCopy.backToEditing[locale]}
             </button>
-            {previewData.bilingualEnabled && (
+            {previewData.data.bilingualEnabled && (
               <PreviewLocaleToggle
                 value={previewLocale}
                 onChange={setPreviewLocale}
@@ -329,7 +336,11 @@ export function WeddingChrome({
               />
             )}
             <LocaleProvider locale={previewLocale}>
-              <ClassicTemplate data={previewData} />
+              {previewData.templateId === "vowplay" ? (
+                <VowPlayTemplate data={previewData.data} vowplayPhotos={previewData.vowplayPhotos} locale={previewLocale} />
+              ) : (
+                <ClassicTemplate data={previewData.data} />
+              )}
             </LocaleProvider>
           </div>,
           document.body,

@@ -6,8 +6,9 @@ import { SlugField } from "@/components/dashboard/SlugField";
 import { TemplateChoicePicker } from "@/components/dashboard/TemplateChoicePicker";
 import { TemplateIdProvider } from "@/components/dashboard/TemplateIdContext";
 import { MomentsStyleField } from "@/components/dashboard/MomentsStyleField";
-import { PhotoSlot } from "@/components/dashboard/PhotoSlot";
+import { HeroFamilyFooterPhotos } from "@/components/dashboard/HeroFamilyFooterPhotos";
 import { VowplayPhotoSlots } from "@/components/dashboard/VowplayPhotoSlots";
+import { ClassicOnly } from "@/components/dashboard/ClassicOnly";
 import { MomentsGallery } from "@/components/dashboard/MomentsGallery";
 import { EditorCard } from "@/components/ui/EditorCard";
 import { getLocale } from "@/lib/i18n/locale";
@@ -65,31 +66,12 @@ export default async function EditWeddingPage({
         <section>
           <h2 className="mb-4 text-lg font-medium">{draftEditorCopy.photosSection[locale]}</h2>
           <div className="flex flex-col gap-6">
-            <EditorCard title={draftEditorCopy.heroFamilyFooterTitle[locale]}>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                <PhotoSlot
-                  weddingId={weddingId}
-                  kind="hero"
-                  label={draftEditorCopy.heroPhotoLabel[locale]}
-                  photoId={heroPhoto?.id ?? null}
-                  photoUrl={heroPhoto ? publicUrl(heroPhoto.storage_path) : null}
-                />
-                <PhotoSlot
-                  weddingId={weddingId}
-                  kind="family"
-                  label={draftEditorCopy.familyPhotoLabel[locale]}
-                  photoId={familyPhoto?.id ?? null}
-                  photoUrl={familyPhoto ? publicUrl(familyPhoto.storage_path) : null}
-                />
-                <PhotoSlot
-                  weddingId={weddingId}
-                  kind="footer"
-                  label={draftEditorCopy.footerPhotoLabel[locale]}
-                  photoId={footerPhoto?.id ?? null}
-                  photoUrl={footerPhoto ? publicUrl(footerPhoto.storage_path) : null}
-                />
-              </div>
-            </EditorCard>
+            <HeroFamilyFooterPhotos
+              weddingId={weddingId}
+              hero={{ id: heroPhoto?.id ?? null, url: heroPhoto ? publicUrl(heroPhoto.storage_path) : null }}
+              family={{ id: familyPhoto?.id ?? null, url: familyPhoto ? publicUrl(familyPhoto.storage_path) : null }}
+              footer={{ id: footerPhoto?.id ?? null, url: footerPhoto ? publicUrl(footerPhoto.storage_path) : null }}
+            />
             <VowplayPhotoSlots
               weddingId={weddingId}
               bride={{ id: bridePhoto?.id ?? null, url: bridePhoto ? publicUrl(bridePhoto.storage_path) : null }}
@@ -101,9 +83,11 @@ export default async function EditWeddingPage({
                 weddingId={weddingId}
                 photos={moments.map((p) => ({ id: p.id, url: publicUrl(p.storage_path) }))}
               />
-              <div className="mt-6">
-                <MomentsStyleField defaultValue={wedding.moments_style} />
-              </div>
+              <ClassicOnly>
+                <div className="mt-6">
+                  <MomentsStyleField defaultValue={wedding.moments_style} />
+                </div>
+              </ClassicOnly>
             </EditorCard>
           </div>
         </section>
@@ -117,6 +101,11 @@ export default async function EditWeddingPage({
             familyPhotoUrl={familyPhoto ? publicUrl(familyPhoto.storage_path) : null}
             footerPhotoUrl={footerPhoto ? publicUrl(footerPhoto.storage_path) : null}
             momentPhotoUrls={moments.map((p) => publicUrl(p.storage_path))}
+            vowplayPhotos={{
+              bride: bridePhoto ? publicUrl(bridePhoto.storage_path) : null,
+              groom: groomPhoto ? publicUrl(groomPhoto.storage_path) : null,
+              couple: couplePhoto ? publicUrl(couplePhoto.storage_path) : null,
+            }}
           />
         </section>
       </div>

@@ -42,23 +42,35 @@ export function TemplateChoicePicker({
     <div className="flex flex-col gap-6">
       <div>
         <p className="mb-2 text-sm font-medium text-foreground">{draftEditorCopy.templateChoiceLabel[locale]}</p>
-        <select
-          name="templateId"
-          form={FORM_ID}
-          value={templateId}
-          onChange={(e) => {
-            setTemplateId(e.target.value);
-            setDirty(true);
-          }}
-          className="rounded border border-[var(--brand-line)] bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--brand-gold)]"
-        >
-          {TEMPLATES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name[locale]}
-              {t.id === "vowplay" ? ` — ${draftEditorCopy.templateVowplayBadge[locale]}` : ""}
-            </option>
-          ))}
-        </select>
+        <div className="relative w-full sm:w-64">
+          <select
+            name="templateId"
+            form={FORM_ID}
+            value={templateId}
+            onChange={(e) => {
+              setTemplateId(e.target.value);
+              setDirty(true);
+            }}
+            className="w-full appearance-none rounded border border-[var(--brand-line)] bg-white py-2 pl-3 pr-9 text-sm text-foreground outline-none focus:border-[var(--brand-gold)]"
+          >
+            {TEMPLATES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name[locale]}
+                {t.id === "vowplay" ? ` — ${draftEditorCopy.templateVowplayBadge[locale]}` : ""}
+              </option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-ink-soft)]"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
       </div>
       {templateId === "classic" && <WeddingStylePicker defaultTheme={defaultTheme} defaultSeal={defaultSeal} />}
     </div>

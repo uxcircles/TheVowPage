@@ -12,7 +12,8 @@ import { MapPinIcon } from "@/components/ui/MapPinIcon";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useToast } from "@/components/ui/Toast";
 import { VenueMap } from "@/components/templates/classic/VenueMap";
-import { useEditSaveBar, useEditPreview, useSetDirty } from "@/components/dashboard/WeddingChrome";
+import { useEditSaveBar, useEditPreview, useSetDirty, type PreviewSnapshot } from "@/components/dashboard/WeddingChrome";
+import type { VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { editForm } from "@/lib/i18n/dictionaries/dashboard";
 import type { Locale } from "@/lib/i18n/shared";
@@ -50,6 +51,7 @@ export function WeddingEditForm({
   familyPhotoUrl,
   footerPhotoUrl,
   momentPhotoUrls,
+  vowplayPhotos,
 }: {
   weddingId: string;
   wedding: Tables<"weddings">;
@@ -57,6 +59,7 @@ export function WeddingEditForm({
   familyPhotoUrl: string | null;
   footerPhotoUrl: string | null;
   momentPhotoUrls: string[];
+  vowplayPhotos: VowplayPhotos;
 }) {
   const locale = useLocale();
   // Same "which language renders on top" rule as BilingualField, for the
@@ -231,8 +234,9 @@ export function WeddingEditForm({
   // (schedule additions/toggles) doesn't capture them. theme/seal/
   // momentsStyle are rendered by sibling components outside this <form>,
   // wired in via the HTML `form` attribute, so FormData still picks them up.
-  const getPreviewSnapshot = useCallback((): ClassicTemplateData => {
+  const getPreviewSnapshot = useCallback((): PreviewSnapshot => {
     const fd = new FormData(formRef.current ?? undefined);
+    const templateId = String(fd.get("templateId") ?? wedding.template_id);
     const timezone = previewTimezone ?? wedding.timezone;
     // Same "filter zh and en together, or their indices drift apart" fix
     // as updateWeddingContent - see that function's own comment.
@@ -242,7 +246,7 @@ export function WeddingEditForm({
     const scheduleRows = times
       .map((time, i) => ({ time, event: events[i] ?? "", eventEn: enEvents[i] ?? "" }))
       .filter((row) => row.time || row.event || row.eventEn);
-    return {
+    const data: ClassicTemplateData = {
       weddingId: wedding.id,
       theme: String(fd.get("theme") ?? wedding.theme),
       sealDesign: String(fd.get("seal") ?? wedding.seal),
@@ -290,6 +294,7 @@ export function WeddingEditForm({
         schedule: scheduleRows.map((row) => ({ event: row.eventEn })),
       },
     };
+    return { templateId, data, vowplayPhotos };
   }, [
     wedding,
     previewTimezone,
@@ -299,6 +304,7 @@ export function WeddingEditForm({
     familyPhotoUrl,
     footerPhotoUrl,
     momentPhotoUrls,
+    vowplayPhotos,
     groomLabel,
     brideLabel,
     showFamily,
