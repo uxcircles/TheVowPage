@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { wallTimeToUtcIso } from "@/lib/timezone";
 import { validatePhotoFile } from "@/lib/photoLimits";
 import type { ContentEn, ScheduleItem } from "@/components/templates/classic/types";
@@ -156,6 +157,7 @@ export async function saveDraftAsWedding(
   }
 
   const weddingId = wedding.id as string;
+  trackEvent("wedding_created");
 
   async function uploadOne(kind: string, file: File, sortOrder: number) {
     const validationError = validatePhotoFile(file);

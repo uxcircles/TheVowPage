@@ -1,7 +1,6 @@
 import Script from "next/script";
 import { COOKIE_CONSENT_KEY } from "@/lib/cookieConsent";
-
-const GA_MEASUREMENT_ID = "G-4WLKHRV6QQ";
+import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 
 /** Standard GA4 gtag.js snippet, loaded via next/script rather than raw
  * <script> tags so Next.js can schedule it correctly (afterInteractive:

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { useLockBodyScroll } from "@/lib/useLockBodyScroll";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { translateAuthError } from "@/lib/authErrors";
@@ -61,6 +62,7 @@ export function AuthModal({
         setPending(false);
         return;
       }
+      trackEvent("sign_up", { method: "email" });
       if (!data.session) {
         setNeedsConfirmation(email);
         setPending(false);
@@ -74,6 +76,7 @@ export function AuthModal({
         setPending(false);
         return;
       }
+      trackEvent("login", { method: "email" });
       if (data.user) onAuthenticated(data.user);
     }
     setPending(false);

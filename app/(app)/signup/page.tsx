@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signUp } from "@/lib/actions/auth";
+import { trackEvent } from "@/lib/analytics";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useActionErrorToast } from "@/components/ui/Toast";
@@ -15,8 +17,24 @@ import { headingFont } from "@/lib/fonts";
 
 export default function SignupPage() {
   const locale = useLocale();
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(signUp, undefined);
   useActionErrorToast(pending, state?.error);
+
+  // Fires once per transition into either terminal state - needsConfirmation
+  // is itself the rest of this page's render from here on (no further nav),
+  // while success is the rarer already-has-a-session case, which still
+  // needs to navigate on afterwards. See AuthActionState's comment in
+  // lib/actions/auth.ts for why signUp() returns these instead of
+  // redirecting itself.
+  useEffect(() => {
+    if (state?.needsConfirmation) {
+      trackEvent("sign_up", { method: "email" });
+    } else if (state?.success) {
+      trackEvent("sign_up", { method: "email" });
+      router.push("/dashboard");
+    }
+  }, [state?.needsConfirmation, state?.success, router]);
 
   if (state?.needsConfirmation) {
     return (

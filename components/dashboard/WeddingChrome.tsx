@@ -16,7 +16,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { setWeddingStatus } from "@/lib/actions/weddings";
-import { createCheckoutSession } from "@/lib/actions/billing";
+import { createCheckoutSession, getCheckoutSessionAmount } from "@/lib/actions/billing";
+import { trackEvent } from "@/lib/analytics";
 import { ClassicTemplate } from "@/components/templates/classic/ClassicTemplate";
 import { localizedText, type ClassicTemplateData } from "@/components/templates/classic/types";
 import { AccountMenu } from "@/components/dashboard/AccountMenu";
@@ -127,15 +128,31 @@ export function useSetDirty() {
 // here with (see lib/actions/billing.ts). Isolated in its own component so
 // useSearchParams's Suspense requirement doesn't force the rest of the chrome
 // to bail out of static rendering, matching OAuthErrorNotice/DeletedNotice.
-function CheckoutSuccessNotice() {
+function CheckoutSuccessNotice({ weddingId }: { weddingId: string }) {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const showToast = useToast();
   useEffect(() => {
     if (searchParams.get("checkout") !== "success") return;
     showToast(chromeCopy.checkoutSuccess[locale], "success");
+    // Reported here (a client-side landing on Stripe's own success_url)
+    // rather than from the webhook - simpler, needs no GA Measurement
+    // Protocol/API secret, and Stripe only ever calls this URL after
+    // payment actually succeeds. transaction_id lets GA's reporting dedupe
+    // this against a refresh/back-button replay of the same success page.
+    const sessionId = searchParams.get("session_id");
+    if (sessionId) {
+      getCheckoutSessionAmount(weddingId, sessionId).then((result) => {
+        if (!result) return;
+        trackEvent("purchase", {
+          transaction_id: sessionId,
+          value: result.amount,
+          currency: result.currency,
+        });
+      });
+    }
     window.history.replaceState(null, "", window.location.pathname);
-  }, [searchParams, showToast, locale]);
+  }, [searchParams, showToast, locale, weddingId]);
   return null;
 }
 
@@ -266,6 +283,7 @@ export function WeddingChrome({
     // normal publish toggle from then on.
     if (!isPublished && !isPaid) {
       startPublishTransition(async () => {
+        trackEvent("begin_checkout", { currency: "GBP", value: 39 });
         const result = await createCheckoutSession(weddingId);
         if ("error" in result) {
           showToast(result.error, "error");
@@ -302,7 +320,7 @@ export function WeddingChrome({
   return (
     <EditChromeContext.Provider value={contextValue}>
       <Suspense fallback={null}>
-        <CheckoutSuccessNotice />
+        <CheckoutSuccessNotice weddingId={weddingId} />
       </Suspense>
       {previewData &&
         createPortal(

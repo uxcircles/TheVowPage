@@ -55,10 +55,44 @@ export async function createCheckoutSession(
     client_reference_id: weddingId,
     metadata: { weddingId },
     customer_email: user.email,
-    success_url: `${origin}/dashboard/${weddingId}/edit?checkout=success`,
+    // {CHECKOUT_SESSION_ID} is a literal Stripe template token, substituted
+    // server-side before the redirect - lets CheckoutSuccessNotice look up
+    // the real amount charged (getCheckoutSessionAmount) instead of
+    // guessing the base price, which would be wrong whenever a promotion
+    // code was applied.
+    success_url: `${origin}/dashboard/${weddingId}/edit?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/dashboard/${weddingId}/edit?checkout=cancelled`,
   });
 
   if (!session.url) return { error: "無法建立付款頁面，請稍後再試" };
   return { url: session.url };
+}
+
+/** Looks up what a completed Checkout Session actually charged, for
+ * CheckoutSuccessNotice to report as GA's `purchase` value - the real
+ * amount, not the base price, since a promotion code (e.g. OFFER999) can
+ * change it. Only trusts a session that's both paid and metadata-tagged
+ * for the wedding the caller claims to own (rather than just "any session
+ * ID", which would let a signed-in user probe totals from someone else's
+ * checkout by guessing/reusing a session_id in the URL). */
+export async function getCheckoutSessionAmount(
+  weddingId: string,
+  sessionId: string
+): Promise<{ amount: number; currency: string } | null> {
+  const { supabase, user } = await requireUser();
+
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("id")
+    .eq("id", weddingId)
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  if (!wedding) return null;
+
+  const session = await getStripe().checkout.sessions.retrieve(sessionId);
+  if (session.metadata?.weddingId !== weddingId) return null;
+  if (session.payment_status !== "paid") return null;
+  if (session.amount_total == null || !session.currency) return null;
+
+  return { amount: session.amount_total / 100, currency: session.currency.toUpperCase() };
 }

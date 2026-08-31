@@ -14,7 +14,16 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      // A one-shot marker for GoogleAuthEventTracker (rendered in
+      // (app)/layout.tsx) to pick up and fire a GA login event from - this
+      // route is a plain Route Handler with no browser/gtag access of its
+      // own, and `next` varies per caller (plain /dashboard, or
+      // /create?resume=1 from AuthModal's Google button), so building the
+      // URL properly here is safer than string-concatenating a query
+      // separator onto an unknown existing query string.
+      const redirectUrl = new URL(next, origin);
+      redirectUrl.searchParams.set("auth", "google");
+      return NextResponse.redirect(redirectUrl);
     }
   }
 

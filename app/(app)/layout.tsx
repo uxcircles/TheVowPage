@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
 import { CookieConsentBanner } from "@/components/layout/CookieConsentBanner";
+import { GoogleAuthEventTracker } from "@/components/auth/GoogleAuthEventTracker";
 import { ToastProvider } from "@/components/ui/Toast";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { getLocale } from "@/lib/i18n/locale";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LocaleProvider locale={locale}>
           <ToastProvider>{children}</ToastProvider>
         </LocaleProvider>
+        <GoogleAuthEventTracker />
         <Analytics />
         <SpeedInsights />
         <GoogleAnalytics />

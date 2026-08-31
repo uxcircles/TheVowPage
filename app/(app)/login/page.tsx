@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useActionState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "@/lib/actions/auth";
+import { trackEvent } from "@/lib/analytics";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useToast, useActionErrorToast } from "@/components/ui/Toast";
@@ -32,8 +33,18 @@ function OAuthErrorNotice() {
 
 export default function LoginPage() {
   const locale = useLocale();
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(signIn, undefined);
   useActionErrorToast(pending, state?.error);
+
+  // signIn() returns rather than redirecting itself, purely so this can
+  // fire the GA event before navigating - see AuthActionState's comment in
+  // lib/actions/auth.ts.
+  useEffect(() => {
+    if (!state?.success) return;
+    trackEvent("login", { method: "email" });
+    router.push("/dashboard");
+  }, [state?.success, router]);
 
   return (
     <div className="flex min-h-screen flex-col">

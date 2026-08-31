@@ -6,7 +6,13 @@ import { translateAuthError } from "@/lib/authErrors";
 import { getLocale } from "@/lib/i18n/locale";
 import { SITE_URL } from "@/lib/seo";
 
-export type AuthActionState = { error?: string; needsConfirmation?: string } | undefined;
+// `success` is distinct from a signup's `needsConfirmation`: it's the rarer
+// case where signUp() (or any signIn()) already has a session to hand back
+// - normally this would just redirect() straight from the action, but the
+// caller pages need to observe this state client-side first (to fire a GA
+// sign_up/login event) before navigating themselves, the same way they
+// already do for needsConfirmation.
+export type AuthActionState = { error?: string; needsConfirmation?: string; success?: boolean } | undefined;
 
 export type PasswordResetRequestState = { error?: string; sentTo?: string } | undefined;
 
@@ -42,7 +48,7 @@ export async function signUp(_prevState: AuthActionState, formData: FormData): P
     return { needsConfirmation: email };
   }
 
-  redirect("/dashboard");
+  return { success: true };
 }
 
 export async function signIn(_prevState: AuthActionState, formData: FormData): Promise<AuthActionState> {
@@ -56,7 +62,7 @@ export async function signIn(_prevState: AuthActionState, formData: FormData): P
     return { error: translateAuthError(error.message, await getLocale()) };
   }
 
-  redirect("/dashboard");
+  return { success: true };
 }
 
 export async function signOut() {

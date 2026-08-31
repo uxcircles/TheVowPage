@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { useLockBodyScroll } from "@/lib/useLockBodyScroll";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { authCopy, previewGateCopy } from "@/lib/i18n/dictionaries/auth";
@@ -25,6 +26,7 @@ export function PreviewEmailGate({ onClose, onUnlocked }: { onClose: () => void;
     setPending(true);
     const supabase = createClient();
     await supabase.from("preview_leads").insert({ email, locale });
+    trackEvent("preview_unlocked");
     setPending(false);
     onUnlocked();
   }
