@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { rsvpCopy, dietOptions } from "@/lib/i18n/dictionaries/template";
 
@@ -110,6 +111,8 @@ export function RsvpSection({ weddingId }: { weddingId: string }) {
       setStatus(rsvpCopy.submitFailed[locale]);
       return;
     }
+
+    trackEvent("rsvp_submitted", { attending: attending === "yes" });
 
     setStatus(rsvpCopy.submitSuccess[locale]);
     form.reset();
