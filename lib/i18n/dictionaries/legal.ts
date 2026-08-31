@@ -203,7 +203,7 @@ export const privacyMeta = {
   metaTitle: { zh: "隱私權政策｜The Vow Page 摯頁", en: "Privacy Policy | The Vow Page" },
   eyebrow: { zh: "privacy policy", en: "privacy policy" },
   title: { zh: "隱私權政策", en: "Privacy Policy" },
-  lastUpdated: { zh: "最後更新日期：2026 年 8 月 22 日", en: "Last updated: 22 August 2026" },
+  lastUpdated: { zh: "最後更新日期：2026 年 8 月 31 日", en: "Last updated: 31 August 2026" },
 };
 
 export const privacySections: Section[] = [
@@ -286,6 +286,10 @@ export const privacySections: Section[] = [
         en: "・Google: provides Google Sign-In (OAuth).",
       },
       {
+        zh: "・Google Analytics：於您同意後，用於分析網站流量與使用情況，協助我們了解並改善本服務。",
+        en: "・Google Analytics: with your consent, used to analyse site traffic and usage, helping us understand and improve the Service.",
+      },
+      {
         zh: "・OpenStreetMap（Nominatim）：提供地址轉地圖座標／時區之地理定位服務。",
         en: "・OpenStreetMap (Nominatim): provides the geolocation service that converts addresses into map coordinates and time zones.",
       },
@@ -299,8 +303,16 @@ export const privacySections: Section[] = [
     title: { zh: "五、Cookie 使用說明", en: "5. Cookies" },
     body: [
       {
-        zh: "本服務使用必要的 Cookie 以維持您的登入狀態、記住您的語言偏好，以及網站基本功能運作，目前未使用第三方廣告或行銷追蹤 Cookie。若未來新增此類用途，我們將更新本政策並另行說明。",
-        en: "The Service uses essential cookies to keep you signed in, remember your language preference, and support basic site functionality. We do not currently use third-party advertising or marketing tracking cookies. If we introduce this in future, we will update this Policy and explain it separately.",
+        zh: "本服務使用必要的 Cookie 以維持您的登入狀態、記住您的語言偏好，以及網站基本功能運作，這類 Cookie 無法關閉。",
+        en: "The Service uses essential cookies to keep you signed in, remember your language preference, and support basic site functionality. These cookies cannot be turned off.",
+      },
+      {
+        zh: "我們也使用 Google Analytics 分析 Cookie 來了解網站流量與使用情況。這類 Cookie 僅在您於網站顯示的 Cookie 橫幅點選「接受」後才會啟用；您可以選擇「拒絕非必要 cookie」，或隨時透過瀏覽器設定清除 Cookie 以撤回同意。",
+        en: "We also use Google Analytics cookies to understand site traffic and usage. These are only activated once you click \"Accept\" on the cookie banner shown on the site; you can choose \"Reject non-essential\" instead, or withdraw consent at any time by clearing cookies in your browser settings.",
+      },
+      {
+        zh: "本服務目前未使用任何廣告或行銷追蹤 Cookie。若未來新增此類用途，我們將更新本政策並另行說明。",
+        en: "The Service does not currently use any advertising or marketing tracking cookies. If we introduce this in future, we will update this Policy and explain it separately.",
       },
     ],
   },

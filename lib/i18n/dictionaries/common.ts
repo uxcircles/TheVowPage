@@ -13,3 +13,13 @@ export const footerCopy = {
       `© ${year} The Vow Page. The Vow Page is operated by UX CIRCLES Ltd (Company No. 15679514), registered in England & Wales. Registered office: 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ`,
   },
 };
+
+export const cookieConsentCopy = {
+  body: {
+    zh: "我們使用 cookie 來分析網站流量、改善使用體驗。",
+    en: "We use cookies to analyse site traffic and improve your experience.",
+  },
+  privacyLink: { zh: "隱私權政策", en: "Privacy Policy" },
+  accept: { zh: "接受", en: "Accept" },
+  reject: { zh: "拒絕非必要 cookie", en: "Reject non-essential" },
+};

@@ -3,6 +3,7 @@ import { Noto_Sans_TC } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
+import { CookieConsentBanner } from "@/components/layout/CookieConsentBanner";
 import { buildMetadata } from "@/lib/seo";
 import "../globals.css";
 
@@ -32,6 +33,7 @@ export default function MarketingZhLayout({ children }: { children: React.ReactN
         <Analytics />
         <SpeedInsights />
         <GoogleAnalytics />
+        <CookieConsentBanner locale="zh" />
       </body>
     </html>
   );
