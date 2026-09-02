@@ -5,19 +5,30 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n/shared";
 import { marketingHref } from "@/lib/i18n/marketingPaths";
 import { cookieConsentCopy } from "@/lib/i18n/dictionaries/common";
-import { COOKIE_CONSENT_KEY, applyCookieConsent, type CookieConsentChoice } from "@/lib/cookieConsent";
+import {
+  COOKIE_CONSENT_KEY,
+  applyCookieConsent,
+  isConsentRequiredForThisVisitor,
+  type CookieConsentChoice,
+} from "@/lib/cookieConsent";
 
 /** Bottom bar shown once, the first time a browser visits with no stored
- * choice yet. Starts hidden (`choice === null`) on both server and initial
- * client render - reading localStorage has to happen in an effect, so
- * rendering the banner unconditionally on first paint would show it even
- * to a returning visitor who already chose, for one flash of a frame. */
-type BannerState = "loading" | CookieConsentChoice | "unset";
+ * choice yet - and only for a visitor whose network geo actually requires
+ * asking (EEA/UK; see proxy.ts and lib/consentRegions.ts). Starts hidden
+ * (`choice === null`) on both server and initial client render - reading
+ * localStorage has to happen in an effect, so rendering the banner
+ * unconditionally on first paint would show it even to a returning
+ * visitor who already chose, for one flash of a frame. */
+type BannerState = "loading" | CookieConsentChoice | "unset" | "not-required";
 
 export function CookieConsentBanner({ locale }: { locale: Locale }) {
   const [state, setState] = useState<BannerState>("loading");
 
   useEffect(() => {
+    if (!isConsentRequiredForThisVisitor()) {
+      setState("not-required");
+      return;
+    }
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(COOKIE_CONSENT_KEY);

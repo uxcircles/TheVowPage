@@ -1,9 +1,23 @@
+import { CONSENT_REQUIRED_COOKIE } from "@/lib/consentRegions";
+
 // Shared between the inline gtag script (components/layout/GoogleAnalytics.tsx,
 // which reads this before React ever hydrates) and the banner that writes
 // it (components/layout/CookieConsentBanner.tsx) - kept in one place so
 // the two can't drift onto different key names.
 export const COOKIE_CONSENT_KEY = "cookie-consent";
 export type CookieConsentChoice = "granted" | "denied";
+
+/** Reads the plain (non-httpOnly) cookie proxy.ts sets from the visitor's
+ * network geo (see lib/consentRegions.ts) - client-side document.cookie,
+ * not Next's cookies()/headers(), so reading it never forces a Server
+ * Component into dynamic rendering. Missing (no proxy.ts has run yet, or a
+ * non-Vercel host) defaults to true - the safer direction to guess wrong
+ * in. */
+export function isConsentRequiredForThisVisitor(): boolean {
+  if (typeof document === "undefined") return true;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${CONSENT_REQUIRED_COOKIE}=([^;]*)`));
+  return match ? match[1] !== "0" : true;
+}
 
 declare global {
   interface Window {

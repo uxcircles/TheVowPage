@@ -1,12 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { LOCALE_COOKIE, localeFromAcceptLanguage } from "@/lib/i18n/shared";
+import { CONSENT_REQUIRED_COOKIE, countryRequiresConsent } from "@/lib/consentRegions";
 
 // The home/terms/privacy pages are statically pre-rendered per locale (see
 // app/(marketing-zh) and app/(marketing-en)) rather than reading the locale
 // cookie - zh stays at the bare path, en lives under /en. Keep in sync with
 // lib/i18n/marketingPaths.ts's MarketingPath.
 const BARE_MARKETING_PATHS = new Set(["/", "/terms", "/privacy"]);
+
+// Readable by client-side JS (not httpOnly) - GoogleAnalytics.tsx's inline
+// script and CookieConsentBanner.tsx both read this via plain
+// document.cookie, not Next's cookies()/headers() APIs, specifically so
+// neither of them (nor the root layouts that render them) need to become
+// dynamic - two of the three root layouts are deliberately static (see the
+// /en split), and reading a Dynamic API in a Server Component there would
+// silently undo that. Set fresh on every request (not just first-visit,
+// unlike LOCALE_COOKIE) since this reflects current network geo rather
+// than a stored preference - there's nothing to preserve across a visitor
+// changing location.
+function setConsentRequiredCookie(response: NextResponse, request: NextRequest) {
+  const countryCode = request.headers.get("x-vercel-ip-country");
+  const requiresConsent = countryRequiresConsent(countryCode);
+  response.cookies.set(CONSENT_REQUIRED_COOKIE, requiresConsent ? "1" : "0", {
+    path: "/",
+    maxAge: 86400,
+    sameSite: "lax",
+  });
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -33,6 +54,7 @@ export async function proxy(request: NextRequest) {
     if (isFirstVisit) {
       redirectResponse.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
     }
+    setConsentRequiredCookie(redirectResponse, request);
     return redirectResponse;
   }
 
@@ -43,6 +65,8 @@ export async function proxy(request: NextRequest) {
   if (isFirstVisit) {
     response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
   }
+
+  setConsentRequiredCookie(response, request);
 
   // Visiting the English marketing pages directly (rather than switching
   // via LanguageSwitcher, which navigates instead of setting the cookie)
