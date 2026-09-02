@@ -13,6 +13,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { authCopy, signupCopy } from "@/lib/i18n/dictionaries/auth";
 import { footerCopy } from "@/lib/i18n/dictionaries/common";
 import { marketingHref } from "@/lib/i18n/marketingPaths";
+import { getEmailInboxUrl } from "@/lib/emailProviders";
 import { headingFont } from "@/lib/fonts";
 
 export default function SignupPage() {
@@ -50,6 +51,16 @@ export default function SignupPage() {
               <br />
               {signupCopy.confirmEmailBodySuffix[locale]}
             </p>
+            {getEmailInboxUrl(state.needsConfirmation) && (
+              <a
+                href={getEmailInboxUrl(state.needsConfirmation)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-block rounded bg-[var(--brand-gold)] px-6 py-2.5 text-sm text-white transition-opacity hover:opacity-90"
+              >
+                {signupCopy.openInbox[locale]}
+              </a>
+            )}
             <p className="mt-4 text-xs text-[var(--brand-ink-soft)]">{signupCopy.confirmEmailHint[locale]}</p>
           </div>
         </main>

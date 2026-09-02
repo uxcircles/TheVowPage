@@ -87,6 +87,9 @@ export const signupCopy = {
     zh: "沒收到信？請檢查垃圾郵件匣，或稍後再試一次。",
     en: "Didn't get it? Check your spam folder, or try again in a moment.",
   },
+  // Only shown when the address's domain matches a known webmail
+  // provider - see lib/emailProviders.ts.
+  openInbox: { zh: "開啟信箱", en: "Open inbox" },
 };
 
 export const authModalCopy = {
