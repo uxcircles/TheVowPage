@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { LOCALE_COOKIE, localeFromAcceptLanguage } from "@/lib/i18n/shared";
+import { isMarketingPath } from "@/lib/i18n/marketingPaths";
 import { CONSENT_REQUIRED_COOKIE, countryRequiresConsent } from "@/lib/consentRegions";
 
 // The home/terms/privacy pages are statically pre-rendered per locale (see
 // app/(marketing-zh) and app/(marketing-en)) rather than reading the locale
-// cookie - zh stays at the bare path, en lives under /en. Keep in sync with
-// lib/i18n/marketingPaths.ts's MarketingPath.
-const BARE_MARKETING_PATHS = new Set(["/", "/terms", "/privacy"]);
+// cookie - zh stays at the bare path, en lives under /en. The blog index
+// and posts follow the same scheme; isMarketingPath (shared with
+// LanguageSwitcher) is the single list of which bare paths have an /en twin.
 
 // Readable by client-side JS (not httpOnly) - GoogleAnalytics.tsx's inline
 // script and CookieConsentBanner.tsx both read this via plain
@@ -47,7 +48,7 @@ export async function proxy(request: NextRequest) {
   // marketing URL (e.g. a bookmarked "/" or a link from search results)
   // still expects the English site - send them to the /en equivalent so
   // they don't land on the Chinese static page.
-  if (BARE_MARKETING_PATHS.has(pathname) && locale === "en") {
+  if (isMarketingPath(pathname) && locale === "en") {
     const url = request.nextUrl.clone();
     url.pathname = pathname === "/" ? "/en" : `/en${pathname}`;
     const redirectResponse = NextResponse.redirect(url);

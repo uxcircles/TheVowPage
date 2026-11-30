@@ -23,6 +23,7 @@ export const metadata: Metadata = buildMetadata({
     "A digital wedding invitation platform with a wax-seal envelope reveal and scratch-card date reveal: choose a template, edit your content, manage guests and RSVPs, and share your wedding photos. Free to try, £39 one-off to publish.",
   path: "/en",
   locale: "en",
+  languagePaths: { zh: "/", en: "/en" },
 });
 
 export default function MarketingEnLayout({ children }: { children: React.ReactNode }) {

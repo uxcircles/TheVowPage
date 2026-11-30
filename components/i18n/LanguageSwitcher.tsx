@@ -3,21 +3,19 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/shared";
-import { marketingHref, type MarketingPath } from "@/lib/i18n/marketingPaths";
+import { isMarketingPath, marketingHref, type MarketingPath } from "@/lib/i18n/marketingPaths";
 
 export const LOCALE_LABELS: Record<Locale, string> = { zh: "中文", en: "English" };
-
-const MARKETING_PATHS: MarketingPath[] = ["/", "/terms", "/privacy"];
 
 /** The home/terms/privacy pages live at two fixed, statically-rendered
  * URLs per locale (bare path for zh, /en-prefixed for en) rather than
  * reading the locale cookie - so switching languages there has to
  * navigate to the sibling URL instead of just setting a cookie and
  * refreshing. Returns the bare (zh-shaped) path if `pathname` is one of
- * those three pages in either locale, otherwise null. */
+ * those pages (including the blog) in either locale, otherwise null. */
 function marketingBasePath(pathname: string): MarketingPath | null {
   const stripped = pathname === "/en" ? "/" : pathname.startsWith("/en/") ? pathname.slice(3) : pathname;
-  return MARKETING_PATHS.includes(stripped as MarketingPath) ? (stripped as MarketingPath) : null;
+  return isMarketingPath(stripped) ? stripped : null;
 }
 
 /** Shared by every locale-switching control (this component, AccountMenu's

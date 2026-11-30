@@ -1,4 +1,5 @@
 export const footerCopy = {
+  blog: { zh: "部落格", en: "Journal" },
   terms: { zh: "服務條款", en: "Terms of Service" },
   privacy: { zh: "隱私權政策", en: "Privacy Policy" },
   // Copyright + company registration folded into one sentence/line

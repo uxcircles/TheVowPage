@@ -18,6 +18,9 @@ export function SiteFooter({ locale: localeProp }: { locale?: Locale } = {}) {
   return (
     <footer className="flex flex-col items-center gap-3 border-t border-[var(--brand-line)]/60 px-6 py-8 text-center text-xs text-[var(--brand-ink-soft)]">
       <div className="flex items-center gap-4">
+        <Link href={marketingHref("/blog", locale)} className="hover:text-[var(--brand-gold)]">
+          {footerCopy.blog[locale]}
+        </Link>
         <Link href={marketingHref("/terms", locale)} className="hover:text-[var(--brand-gold)]">
           {footerCopy.terms[locale]}
         </Link>

@@ -8,6 +8,9 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CLASSIC_THEMES } from "@/components/templates/classic/themes";
 import { headingFont } from "@/lib/fonts";
 import type { Locale } from "@/lib/i18n/shared";
+import { marketingHref } from "@/lib/i18n/marketingPaths";
+import { faqJsonLd, jsonLdHtml, siteJsonLd } from "@/lib/seo";
+import { blogCopy } from "@/lib/blog/posts";
 import {
   nav,
   hero,
@@ -106,11 +109,26 @@ const BENEFIT_ICONS = [ShareIcon, LeafIcon, ClipboardCheckIcon, MapPinIcon, Edit
 export function HomePageContent({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-1 flex-col">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteJsonLd(locale))} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdHtml(
+          faqJsonLd(faqs.map((f) => ({ question: f.question[locale], answer: f.answer[locale] }))),
+        )}
+      />
       <header className="sticky top-0 z-50 flex items-center justify-between border-b border-[var(--brand-line)]/60 bg-[var(--background)]/90 px-6 py-5 backdrop-blur sm:px-10">
         <span className={`${headingFont.className} text-lg text-[var(--brand-gold)]`}>
           {locale === "en" ? "The Vow Page" : "The Vow Page 摯頁"}
         </span>
         <nav className="flex items-center gap-4 text-sm">
+          {/* Hidden on phones - three items crowd the header there; the footer
+              carries the same link. */}
+          <Link
+            href={marketingHref("/blog", locale)}
+            className="hidden text-[var(--brand-ink-soft)] hover:text-[var(--brand-gold)] sm:inline"
+          >
+            {blogCopy.blog[locale]}
+          </Link>
           <Link href="/login" className="text-[var(--brand-ink-soft)] hover:text-[var(--brand-gold)]">
             {nav.login[locale]}
           </Link>

@@ -23,6 +23,7 @@ export const metadata: Metadata = buildMetadata({
     "為新人打造的電子喜帖平台：拆信封、刮刮卡等互動效果，挑選模板、編輯內容、管理賓客與 RSVP、分享婚紗相簿。免費試做，發布只要一次性 £39。",
   path: "/",
   locale: "zh",
+  languagePaths: { zh: "/", en: "/en" },
 });
 
 export default function MarketingZhLayout({ children }: { children: React.ReactNode }) {

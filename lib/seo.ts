@@ -53,6 +53,9 @@ export function buildMetadata({
   locale,
   image,
   noIndex,
+  languagePaths,
+  article,
+  keywords,
 }: {
   title: string;
   description: string;
@@ -68,13 +71,37 @@ export function buildMetadata({
    * image sets these itself, already pre-sized. */
   image?: { url: string; width?: number; height?: number };
   noIndex?: boolean;
+  /** Both locale variants of this page (e.g. { zh: "/terms", en:
+   * "/en/terms" }) - emitted as hreflang alternates so search engines
+   * serve each language's searchers the right URL instead of treating the
+   * pair as duplicates. zh doubles as x-default (the site's default). */
+  languagePaths?: Record<Locale, string>;
+  /** Switches og:type to "article" and adds its published/modified times. */
+  article?: { publishedTime: string; modifiedTime: string };
+  keywords?: string[];
 }): Metadata {
   const url = path ? `${SITE_URL}${path}` : undefined;
   const ogImage = image ? (image.width && image.height ? image : ogImageFromStorageUrl(image.url)) : DEFAULT_OG_IMAGE;
   return {
     title,
     description,
-    ...(url ? { alternates: { canonical: url } } : {}),
+    ...(keywords?.length ? { keywords } : {}),
+    ...(url || languagePaths
+      ? {
+          alternates: {
+            ...(url ? { canonical: url } : {}),
+            ...(languagePaths
+              ? {
+                  languages: {
+                    "zh-Hant": `${SITE_URL}${languagePaths.zh}`,
+                    "en-GB": `${SITE_URL}${languagePaths.en}`,
+                    "x-default": `${SITE_URL}${languagePaths.zh}`,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
@@ -82,7 +109,9 @@ export function buildMetadata({
       ...(url ? { url } : {}),
       siteName: SITE_NAME,
       locale: locale === "en" ? "en_GB" : "zh_Hant",
-      type: "website",
+      ...(article
+        ? { type: "article", publishedTime: article.publishedTime, modifiedTime: article.modifiedTime }
+        : { type: "website" }),
       images: [ogImage],
     },
     twitter: {
@@ -91,5 +120,97 @@ export function buildMetadata({
       description,
       images: [ogImage.url],
     },
+  };
+}
+
+/** Serialises a JSON-LD object for a <script type="application/ld+json">,
+ * escaping "<" so no string inside can close the script tag early (per
+ * Next's JSON-LD guide). */
+export function jsonLdHtml(data: unknown): { __html: string } {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** Site-wide entities, emitted on the home pages. Gives search and AI
+ * engines a single, unambiguous description of what The Vow Page is, who
+ * runs it and what it costs - the facts they most often need to quote. */
+export function siteJsonLd(locale: Locale) {
+  const en = locale === "en";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": ORGANIZATION_ID,
+        name: "The Vow Page",
+        alternateName: "摯頁",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.png`,
+        legalName: "UX CIRCLES Ltd",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "71-75 Shelton Street, Covent Garden",
+          addressLocality: "London",
+          postalCode: "WC2H 9JQ",
+          addressCountry: "GB",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: SITE_URL,
+        name: SITE_NAME,
+        inLanguage: ["zh-Hant", "en-GB"],
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+      {
+        "@type": "WebApplication",
+        name: en ? "The Vow Page - online wedding invitations" : "The Vow Page 摯頁 電子喜帖",
+        url: en ? `${SITE_URL}/en` : SITE_URL,
+        applicationCategory: "LifestyleApplication",
+        operatingSystem: "Web",
+        inLanguage: en ? "en-GB" : "zh-Hant",
+        description: en
+          ? "Create a digital wedding invitation with a wax-seal envelope reveal and scratch-card date reveal, collect RSVPs online, manage your guest list and share wedding photos. Free to design and preview; £39 one-off to publish, with no limit on guests."
+          : "製作具備封蠟拆信封與刮刮卡揭曉婚期效果的電子喜帖，線上收集 RSVP、管理賓客名單並分享婚紗相簿。免費設計與預覽，發布一次性 £39，賓客人數不限。",
+        offers: {
+          "@type": "Offer",
+          price: "39.00",
+          priceCurrency: "GBP",
+          description: en ? "One-off payment to publish one invitation, live for one year" : "單份喜帖一次性發布費用，公開瀏覽期一年",
+        },
+        featureList: en
+          ? ["Wax-seal envelope reveal", "Scratch-card date reveal", "Online RSVP form", "Guest list and RSVP CSV export", "Automatic venue map and time zone", "Photo gallery", "Bilingual Chinese/English invitations", "Custom invitation URL"]
+          : ["封蠟拆信封動畫", "刮刮卡揭曉婚期", "線上 RSVP 表單", "賓客名單與 RSVP 匯出 CSV", "自動場地地圖與時區", "婚紗相簿", "中英雙語喜帖", "自訂喜帖網址"],
+        provider: { "@id": ORGANIZATION_ID },
+      },
+    ],
+  };
+}
+
+export function faqJsonLd(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
   };
 }

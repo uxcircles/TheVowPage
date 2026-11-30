@@ -7,6 +7,7 @@ export const metadata = buildMetadata({
   description: "Terms of Service for The Vow Page's online wedding invitation platform: accounts, paid publishing, our refund guarantee, and content licensing.",
   path: "/en/terms",
   locale: "en",
+  languagePaths: { zh: "/terms", en: "/en/terms" },
 });
 
 export default function TermsPage() {
