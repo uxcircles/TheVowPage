@@ -40,6 +40,417 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "wedding-invitation-wording",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    title: {
+      zh: "喜帖文字怎麼寫？中英文喜帖措辭範本與注意事項",
+      en: "Wedding Invitation Wording: Examples for Every Style (Chinese & English)",
+    },
+    description: {
+      zh: "喜帖內容要寫什麼？整理傳統、現代、輕鬆三種風格的中文喜帖範本，以及英文喜帖措辭、RSVP、服裝要求與「不帶小孩」等敏感資訊的寫法。",
+      en: "What to write on a wedding invitation: formal, modern and relaxed wording examples, plus how to phrase RSVPs, dress codes, adults-only weddings and gifts politely.",
+    },
+    keyTakeaways: {
+      zh: [
+        "喜帖必備資訊：新人姓名、主婚人（通常是雙方家長）、日期與時間、場地地址、RSVP 方式與截止日。",
+        "傳統中文喜帖以家長名義邀請，常用「謹訂於」「敬備喜筵」「恭請 闔第光臨」等用語。",
+        "現代喜帖可以用新人的口吻撰寫，語氣自然溫暖，但資訊仍要完整清楚。",
+        "不帶小孩、服裝要求、禮金等敏感資訊，用正面、簡短的語句說明，放在喜帖的補充區塊即可。",
+      ],
+      en: [
+        "Every invitation needs: who's hosting, the couple's names, date and time, venue and address, and how and when to RSVP.",
+        "Formal wording is written in the third person by the hosts (often parents): “request the pleasure of your company”.",
+        "Modern wording is written by the couple in their own voice - warm and natural, but still complete.",
+        "Keep sensitive details (adults-only, dress code, gifts) short, positive and separate from the main invitation text.",
+      ],
+    },
+    readingMinutes: { zh: 6, en: 6 },
+    keywords: {
+      zh: ["喜帖 文字", "喜帖 範本", "喜帖內容", "喜帖 用語", "英文喜帖 範本"],
+      en: ["wedding invitation wording", "wedding invitation wording examples", "formal wedding invitation wording UK", "adults only wedding wording"],
+    },
+    content: {
+      zh: [
+        { type: "p", text: "設計選好了，接下來最讓人卡關的往往是「喜帖到底要寫什麼」。寫得太制式顯得冷淡，太隨性又怕長輩覺得不夠莊重。這篇整理了喜帖必備資訊、三種風格的範本，以及敏感資訊的得體寫法，直接套用就能完成。" },
+        { type: "h2", text: "喜帖一定要寫的 6 項資訊" },
+        {
+          type: "ol",
+          items: [
+            "主婚人：傳統上是雙方家長，也可以是新人自己。",
+            "新人姓名：中文喜帖常寫全名，並標示「長子」「次女」等排行。",
+            "日期與時間：建議寫出星期幾；長輩較多時可加註農曆日期。",
+            "場地名稱與完整地址：包含廳名與樓層。",
+            "流程時間：例如「17:30 入席、18:00 證婚、18:30 開席」。",
+            "RSVP 方式與截止日：請賓客在某日前回覆。",
+          ],
+        },
+        { type: "h2", text: "範本一：傳統正式（以家長名義）" },
+        { type: "p", text: "適合長輩較多、重視禮數的婚宴。由雙方家長具名邀請，用語典雅：" },
+        { type: "tip", text: "謹訂於 2027 年 5 月 22 日（星期六）為長子 王大明 與 陳小美 小姐 舉行結婚典禮，敬備喜筵，恭請 闔第光臨。席設：XX 酒店 3 樓宴會廳。時間：下午 5 時 30 分恭候，6 時 30 分入席。王志強、林美華 敬邀" },
+        { type: "p", text: "常見用語說明：「謹訂於」表示鄭重訂下日期；「敬備喜筵」是準備了喜宴；「恭請 闔第光臨」是邀請全家一同出席（只邀請本人時可寫「恭請 台光」）。" },
+        { type: "h2", text: "範本二：現代溫馨（以新人名義）" },
+        { type: "p", text: "越來越多新人選擇用自己的口吻寫喜帖，語氣親切，特別適合電子喜帖：" },
+        { type: "tip", text: "我們要結婚了！誠摯邀請你在 2027 年 5 月 22 日（六）來到 XX 酒店，見證我們最重要的一天，和我們一起舉杯慶祝。請在 4 月 10 日前點選下方回覆是否出席。—— 大明 & 小美" },
+        { type: "h2", text: "範本三：輕鬆小型（親友派對、戶外婚禮）" },
+        { type: "tip", text: "沒有繁文縟節，只有好吃的、好喝的，和最重要的你們。5 月 22 日下午三點，我們在 XX 花園等你！穿得舒服就好～" },
+        { type: "h2", text: "敏感資訊怎麼寫才得體？" },
+        { type: "h3", text: "不帶小孩的婚禮" },
+        { type: "p", text: "避免寫「謝絕孩童」這類生硬的字眼，可以改成：「為了讓各位大朋友能盡情放鬆享受，當天婚宴僅邀請成人賓客，謝謝大家的體諒。」也可以只在 RSVP 表單寫明可出席的人數，同時私下跟有小孩的親友說明。" },
+        { type: "h3", text: "攜伴" },
+        { type: "p", text: "如果歡迎攜伴，直接寫「歡迎攜伴出席」；如果沒有，就在邀請訊息中寫出受邀者的名字，讓對方清楚知道邀請的是誰。" },
+        { type: "h3", text: "服裝要求" },
+        { type: "p", text: "簡短說明即可，例如「服裝建議：正式服裝」「當天為草地場地，建議避免細跟鞋」。有主題色的話，也可以寫「歡迎穿著大地色系」。" },
+        { type: "h3", text: "禮金與禮物" },
+        { type: "p", text: "華人婚禮的禮金習俗大家都了解，喜帖上通常不需要特別提。如果想婉拒禮金或改為捐款，可以寫：「您的祝福就是最好的禮物」。" },
+        { type: "h2", text: "電子喜帖的文字小技巧" },
+        {
+          type: "ul",
+          items: [
+            "手機螢幕較小，每段控制在 2 到 3 行，把重要資訊放前面。",
+            "日期、時間、地址等資訊用獨立區塊呈現，不要藏在長句子裡。",
+            "傳連結時另外附上一句個人化的問候，比單純轉貼更有誠意。",
+            "有英文賓客時，可以做成中英雙語喜帖，讓每位賓客都看得懂。",
+          ],
+        },
+        { type: "p", text: "在 The Vow Page 摯頁，新人姓名、雙方家長、流程時間、場地都有獨立欄位，填好就會自動排版；也可以開啟雙語模式，同時提供中文與英文內容。" },
+      ],
+      en: [
+        { type: "p", text: "Once you've chosen a design, the words can be the hardest part. Too stiff and it feels cold; too casual and older relatives may raise an eyebrow. Here's what every invitation needs, wording examples in three styles, and how to phrase the delicate bits." },
+        { type: "h2", text: "What to include on a wedding invitation" },
+        {
+          type: "ol",
+          items: [
+            "The hosts - traditionally the bride's parents in the UK, but increasingly both families or the couple themselves.",
+            "The couple's names.",
+            "The date and time, including the day of the week.",
+            "The venue name and full address.",
+            "Timings for the day if useful (ceremony, drinks, dinner).",
+            "How and by when to RSVP.",
+          ],
+        },
+        { type: "h2", text: "Formal wording (hosted by parents)" },
+        { type: "tip", text: "Mr and Mrs David Smith request the pleasure of your company at the marriage of their daughter Emily to Mr James Wong, on Saturday 22nd May 2027 at 2pm, at St Mary's Church, Oxford, and afterwards at The Grange. RSVP by 10th April 2027." },
+        { type: "p", text: "Traditional etiquette says “the honour of your presence” for a religious ceremony and “the pleasure of your company” for a civil ceremony or reception. When both families host: “Mr and Mrs David Smith and Mr and Mrs Kevin Wong request the pleasure of your company at the marriage of Emily and James…”" },
+        { type: "h2", text: "Modern wording (hosted by the couple)" },
+        { type: "tip", text: "Together with their families, Emily Smith and James Wong invite you to celebrate their wedding on Saturday 22nd May 2027 at 2pm, The Grange, Oxford. Please let us know if you can join us by 10th April." },
+        { type: "h2", text: "Relaxed wording (small or informal weddings)" },
+        { type: "tip", text: "We're getting married! Come and eat, drink and dance with us on 22nd May 2027 from 3pm at The Grange, Oxford. Dress comfortably - there'll be grass! Let us know you're coming by 10th April. Emily & James x" },
+        { type: "h2", text: "How to word the tricky details" },
+        { type: "h3", text: "Adults-only weddings" },
+        { type: "p", text: "Keep it warm and brief: “We love your little ones, but we've chosen to make our celebration adults-only so everyone can relax and enjoy the evening.” Addressing the invitation by name makes it clear who's invited, and a quiet word with parents in advance helps." },
+        { type: "h3", text: "Plus-ones" },
+        { type: "p", text: "If guests can bring someone, say so: “You're welcome to bring a guest.” If not, name exactly who the invitation is for." },
+        { type: "h3", text: "Dress code" },
+        { type: "p", text: "One line is enough: “Black tie”, “Smart / cocktail attire” or “Garden venue - flat shoes recommended”." },
+        { type: "h3", text: "Gifts" },
+        { type: "p", text: "UK etiquette traditionally keeps gift details off the invitation itself. Put registry or honeymoon-fund information in a separate section, or simply: “Your presence is the only gift we need.”" },
+        { type: "h2", text: "Writing for a digital invitation" },
+        {
+          type: "ul",
+          items: [
+            "Keep paragraphs to two or three lines - most guests will read on a phone.",
+            "Give the date, time and address their own clear sections rather than burying them in a sentence.",
+            "Send the link with a short personal message rather than a bare URL.",
+            "If some guests read Chinese and others English, consider a bilingual invitation.",
+          ],
+        },
+        { type: "p", text: "On The Vow Page, names, parents, timings and venue each have their own field and are laid out for you automatically, and bilingual mode lets you provide both Chinese and English text." },
+      ],
+    },
+    faqs: [
+      {
+        question: { zh: "喜帖要用家長還是新人的名義發？", en: "Should the invitation come from the parents or the couple?" },
+        answer: {
+          zh: "傳統上以雙方家長名義邀請，適合長輩多、較正式的婚宴；現代婚禮也常以新人名義發出，兩種都得體，可以依家人習慣決定。",
+          en: "Either is correct. Parents traditionally host formal weddings, but it's now very common for couples to invite guests themselves, often “together with their families”.",
+        },
+      },
+      {
+        question: { zh: "「恭請 闔第光臨」是什麼意思？", en: "What's the difference between “honour of your presence” and “pleasure of your company”?" },
+        answer: {
+          zh: "意思是邀請對方全家一同出席。如果只邀請本人，可以改寫「恭請 台光」。",
+          en: "Traditionally, “the honour of your presence” is used for a religious ceremony and “the pleasure of your company” for a civil ceremony or a reception.",
+        },
+      },
+      {
+        question: { zh: "喜帖上可以寫不帶小孩嗎？", en: "How do I say adults-only on a wedding invitation politely?" },
+        answer: {
+          zh: "可以，用正面語氣簡短說明，例如「當天婚宴僅邀請成人賓客，謝謝大家的體諒」，並私下跟有小孩的親友溝通。",
+          en: "Keep it short and positive, e.g. “we've chosen to make our celebration adults-only so everyone can relax”, address invitations by name, and speak to parents personally.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "wedding-guest-list",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    title: {
+      zh: "婚禮賓客名單怎麼列？5 步驟排出不吵架的邀請名單",
+      en: "How to Write Your Wedding Guest List (Without Falling Out With Anyone)",
+    },
+    description: {
+      zh: "婚禮要請多少人、誰該邀請？從預算與場地推算人數、分成 A/B 名單、處理攜伴與小孩，到跟雙方家長溝通，5 個步驟排出賓客名單。",
+      en: "How many guests should you invite and who makes the cut? A five-step method: start from budget and venue, use A and B lists, decide on plus-ones and children, and agree it with both families.",
+    },
+    keyTakeaways: {
+      zh: [
+        "先決定預算與場地容納人數，再列名單——人數是由預算決定，不是由名單決定。",
+        "把名單分成 A 名單（一定要請）與 B 名單（有空位再請）。",
+        "攜伴、小孩、同事的原則要一次訂好，並一致套用在所有人身上。",
+        "雙方家長的名額建議事先講好比例，可以減少很多摩擦。",
+        "預估實際出席率約八到九成，但仍要以 RSVP 回覆為準。",
+      ],
+      en: [
+        "Set your budget and venue capacity first - your numbers should come from the budget, not the other way round.",
+        "Split names into an A list (must invite) and a B list (invite if space allows).",
+        "Decide your rules on plus-ones, children and colleagues once, then apply them to everyone.",
+        "Agree each family's allocation up front to avoid friction later.",
+        "Many couples plan on roughly 80-90% of invited guests attending - but always confirm with RSVPs.",
+      ],
+    },
+    readingMinutes: { zh: 5, en: 5 },
+    keywords: {
+      zh: ["婚禮 賓客名單", "婚禮 邀請 名單", "婚禮 要請多少人", "喜帖 名單", "婚宴 人數"],
+      en: ["wedding guest list", "how to make a wedding guest list", "wedding A list B list", "how many guests to invite to a wedding"],
+    },
+    content: {
+      zh: [
+        { type: "p", text: "賓客名單大概是婚禮籌備中最容易引發家庭討論的項目：爸媽想請老朋友、另一半想請大學社團，預算卻只夠開二十桌。以下 5 個步驟，幫你有條理地排出一份大家都能接受的名單。" },
+        { type: "h2", text: "步驟 1：先訂預算與場地人數上限" },
+        { type: "p", text: "很多新人會先列名單再找場地，結果發現人數遠超預算。比較好的順序是：先決定總預算，算出每位賓客的大約成本（餐點、飲料、座位、喜帖、小物），再推算可以邀請的人數上限，並跟場地容納量對照。" },
+        { type: "tip", text: "簡單公式：可邀請人數 ≈ 婚宴預算 ÷ 每位賓客成本。華人婚宴也可以用「桌數 × 每桌人數」來估算。" },
+        { type: "h2", text: "步驟 2：先列出所有想請的人" },
+        { type: "p", text: "新人雙方與家長各自列一份完整名單，先不要刪減。建議直接用表格或線上賓客名單整理，欄位包括：姓名、關係、所屬（男方／女方／共同）、是否攜伴、是否帶小孩、聯絡方式。" },
+        { type: "h2", text: "步驟 3：分成 A 名單與 B 名單" },
+        {
+          type: "table",
+          head: ["分類", "包含誰", "什麼時候邀請"],
+          rows: [
+            ["A 名單", "直系親屬、雙方家長堅持要請的長輩、最親近的朋友", "第一批發出喜帖"],
+            ["B 名單", "較少聯絡的朋友、同事、遠房親戚", "A 名單有人婉拒後，依序補發"],
+          ],
+        },
+        { type: "p", text: "B 名單的喜帖要在合理時間內發出，最晚建議在婚禮前 6 週左右，避免讓人感覺是「補位」。" },
+        { type: "h2", text: "步驟 4：訂好一致的邀請原則" },
+        { type: "p", text: "最容易得罪人的不是沒被邀請，而是「為什麼他可以、我不行」。以下原則建議一次決定，所有人都一樣適用：" },
+        {
+          type: "ul",
+          items: [
+            "攜伴：只限已婚或有固定伴侶的賓客？還是所有人都可以？",
+            "小孩：全面歡迎、只限親戚的小孩，或是成人婚禮？",
+            "同事：只請同部門、主管，還是都不請？",
+            "一年以上沒聯絡的朋友：是否列入？",
+          ],
+        },
+        { type: "h2", text: "步驟 5：和雙方家長溝通名額" },
+        { type: "p", text: "如果雙方家長有出資，或有很多想邀請的親友，建議一開始就講好名額比例，例如「男方 40%、女方 40%、新人朋友 20%」。名額內由各自決定，可以大幅減少來回協調。" },
+        { type: "h2", text: "名單確定後：發帖與追蹤 RSVP" },
+        { type: "p", text: "名單定案後，就可以依照時間表發出喜帖並開始收 RSVP。使用電子喜帖時，可以把賓客名單建立在後台，系統會把收到的回覆對應到名單上的賓客，一眼就能看出誰已回覆、誰還沒回覆，B 名單要不要補發也更好判斷。" },
+        { type: "p", text: "The Vow Page 摯頁內建賓客名單與 RSVP 管理，回覆資料也可以匯出成 CSV，方便排座位或交給婚宴場地。" },
+      ],
+      en: [
+        { type: "p", text: "The guest list is where wedding planning gets political: parents want their friends, your partner wants their whole five-a-side team, and the budget covers 80 people. These five steps help you build a list everyone can live with." },
+        { type: "h2", text: "Step 1: Set the budget and venue capacity first" },
+        { type: "p", text: "Many couples write a list, then find it's far bigger than the budget allows. Start the other way round: decide your total budget, estimate the cost per guest (food, drink, seating, stationery, favours), then work out the maximum number of guests and check it against venue capacity." },
+        { type: "tip", text: "Quick formula: maximum guests ≈ reception budget ÷ cost per head." },
+        { type: "h2", text: "Step 2: Brain-dump everyone" },
+        { type: "p", text: "Each of you, and each set of parents, writes a full list without cutting anyone yet. Use a spreadsheet or an online guest list with columns for name, relationship, side, plus-one, children and contact details." },
+        { type: "h2", text: "Step 3: Split it into an A list and a B list" },
+        {
+          type: "table",
+          head: ["List", "Who's on it", "When to invite"],
+          rows: [
+            ["A list", "Immediate family, the relatives your parents insist on, closest friends", "First round of invitations"],
+            ["B list", "Wider friends, colleagues, distant relatives", "As A-list guests decline, in order"],
+          ],
+        },
+        { type: "p", text: "Send B-list invitations within a sensible window - ideally no later than about six weeks before the day - so no one feels like a last-minute filler." },
+        { type: "h2", text: "Step 4: Set consistent rules" },
+        { type: "p", text: "Guests rarely mind a clear rule; they mind feeling singled out. Decide these once and apply them to everyone:" },
+        {
+          type: "ul",
+          items: [
+            "Plus-ones: everyone, only established couples, or no one?",
+            "Children: all welcome, family only, or adults-only?",
+            "Colleagues: your immediate team, managers, or none?",
+            "Friends you haven't spoken to in over a year: in or out?",
+          ],
+        },
+        { type: "h2", text: "Step 5: Agree allocations with both families" },
+        { type: "p", text: "If parents are contributing or have long lists of their own, agree a split early - for example 40% each family and 20% the couple's friends - and let each side choose within their allocation." },
+        { type: "h2", text: "After the list: send invitations and track RSVPs" },
+        { type: "p", text: "Once the list is final, send invitations on your timeline and start collecting RSVPs. With a digital invitation, you can build your guest list in the dashboard and replies are matched to guests on it, so you can see at a glance who's replied - and whether there's room to invite from your B list." },
+        { type: "p", text: "The Vow Page includes a guest list and RSVP tracking, and replies can be exported as a CSV for your seating plan or venue." },
+      ],
+    },
+    faqs: [
+      {
+        question: { zh: "婚禮通常會有幾成賓客實際出席？", en: "What percentage of invited guests usually attend a wedding?" },
+        answer: {
+          zh: "常見的估算約為八到九成，但會因婚禮地點、季節與海外賓客比例而不同，最終仍應以 RSVP 回覆為準。",
+          en: "A common planning estimate is around 80-90%, but it varies with location, season and how many guests need to travel, so always plan on confirmed RSVPs.",
+        },
+      },
+      {
+        question: { zh: "B 名單的喜帖什麼時候發？", en: "When should I send B-list invitations?" },
+        answer: {
+          zh: "在 A 名單有人婉拒後依序補發，建議最晚在婚禮前 6 週左右，讓賓客有充分時間安排。",
+          en: "As A-list guests decline, and ideally no later than about six weeks before the wedding so guests still have time to plan.",
+        },
+      },
+      {
+        question: { zh: "一定要讓所有賓客攜伴嗎？", en: "Do I have to give every guest a plus-one?" },
+        answer: {
+          zh: "不一定。重點是訂一個清楚的原則並一致套用，例如只開放已婚或有固定伴侶的賓客攜伴。",
+          en: "No. What matters is a clear rule applied consistently - for example, plus-ones only for guests who are married or in established relationships.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "bilingual-wedding-invitations",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    title: {
+      zh: "中英雙語喜帖怎麼做？跨國婚禮與海外華人新人的完整指南",
+      en: "Bilingual Wedding Invitations: A Guide for Chinese-English Weddings",
+    },
+    description: {
+      zh: "家人看中文、朋友看英文，喜帖要怎麼兼顧？中英雙語喜帖的版面、姓名寫法、日期格式、家長稱謂與翻譯注意事項，一次整理。",
+      en: "Family reads Chinese, friends read English - how do you write one invitation for both? Layout options, name order, date formats, parents' titles and translation tips for bilingual weddings.",
+    },
+    keyTakeaways: {
+      zh: [
+        "雙語喜帖有三種做法：同一頁中英並列、做兩份不同語言版本、或用電子喜帖依賓客語言自動切換。",
+        "姓名要統一：中文名、英文名或護照拼音，三者對應清楚，避免賓客認不出是誰。",
+        "日期與時間格式要符合各語言習慣，跨國賓客要特別標明時區。",
+        "中文喜帖的家長稱謂與排行（長子、次女）在英文中通常不直譯，改用自然的英文寫法。",
+        "請母語人士幫忙檢查翻譯，比機器翻譯更能避免尷尬錯誤。",
+      ],
+      en: [
+        "There are three approaches: Chinese and English side by side, two separate versions, or a digital invitation that shows each guest their own language.",
+        "Keep names consistent - Chinese name, English name and passport romanisation should clearly match.",
+        "Use each language's own date and time conventions, and state the time zone for overseas guests.",
+        "Chinese family titles (e.g. 長子, “eldest son”) are usually adapted rather than translated literally.",
+        "Ask a native speaker to check both versions - machine translation often misses the tone.",
+      ],
+    },
+    readingMinutes: { zh: 5, en: 5 },
+    keywords: {
+      zh: ["中英文喜帖", "雙語喜帖", "英文喜帖", "跨國婚禮 喜帖", "海外華人 婚禮"],
+      en: ["bilingual wedding invitations", "Chinese English wedding invitation", "Chinese wedding invitation UK", "bilingual wedding invitation wording"],
+    },
+    content: {
+      zh: [
+        { type: "p", text: "在英國或海外生活的華人新人，經常遇到一個難題：爸媽和長輩習慣看中文，同事和外國朋友只看得懂英文；如果是跨國婚姻，兩邊家庭的語言更是完全不同。這時候，一份中英雙語喜帖就能讓每位賓客都感受到被重視。" },
+        { type: "h2", text: "雙語喜帖的三種做法" },
+        {
+          type: "table",
+          head: ["做法", "優點", "缺點"],
+          rows: [
+            ["同一頁中英並列", "一份搞定，雙方家人看到同一份內容", "版面擁擠，字數多時不易閱讀"],
+            ["做兩份不同語言版本", "各自排版最舒適", "要分開寄送，容易發錯版本"],
+            ["電子喜帖自動切換語言", "同一個連結，賓客自動看到自己的語言", "需要選擇有支援雙語的平台"],
+          ],
+        },
+        { type: "p", text: "以 The Vow Page 摯頁為例，開啟「雙語喜帖」後，新人可以在每個欄位填寫中英文內容；賓客的瀏覽器設定為英文就會看到英文版，設定為中文則看到中文版，不需要另外分享不同連結。" },
+        { type: "h2", text: "姓名怎麼寫？" },
+        { type: "p", text: "海外華人常常有中文名、英文名與護照拼音三種名字。建議：" },
+        {
+          type: "ul",
+          items: [
+            "中文版使用中文全名，例如「王大明」。",
+            "英文版使用朋友最熟悉的名字，例如「David Wong」，避免只寫拼音讓外國朋友認不出來。",
+            "跨國婚禮中，外籍新人的中文版姓名可以用常用譯名，或直接保留英文。",
+          ],
+        },
+        { type: "h2", text: "日期與時間格式" },
+        { type: "p", text: "中文習慣「2027 年 5 月 22 日（星期六）」，英式英文習慣「Saturday 22nd May 2027」。數字格式如「05/06」在英國代表 6 月 5 日、在美國卻是 5 月 6 日，建議月份一律寫出英文單字，避免誤會。" },
+        { type: "p", text: "如果有賓客要從香港、台灣或其他國家線上觀看儀式，記得標明婚禮所在地的時區，例如「英國時間 14:00」。電子喜帖可以讓賓客一鍵加入行事曆，會自動換算成他們當地的時間。" },
+        { type: "h2", text: "家長稱謂與排行怎麼翻？" },
+        { type: "p", text: "中文喜帖常寫「為長子 王大明 與 陳小美 小姐 舉行結婚典禮」，英文直譯會顯得很生硬。英文版建議改成自然的寫法，例如「Mr and Mrs Wong and Mr and Mrs Chan request the pleasure of your company at the marriage of their children David and Mei」，排行資訊通常省略即可。" },
+        { type: "h2", text: "中式習俗要不要在英文版說明？" },
+        { type: "p", text: "如果英文賓客對華人婚禮不熟悉，可以在英文版加一段簡短說明，例如茶禮（Tea ceremony）是什麼、婚宴通常有十道菜、紅包（Red envelopes）的意義等。這能幫助外國朋友更自在地參與，也是很貼心的安排。" },
+        { type: "h2", text: "翻譯檢查清單" },
+        {
+          type: "ul",
+          items: [
+            "請雙語親友或母語人士檢查兩個版本，不要只依賴機器翻譯。",
+            "確認兩個版本的日期、時間、地址完全一致。",
+            "RSVP 截止日與服裝要求兩邊都要寫到。",
+            "語氣保持一致：中文正式，英文也不要太隨便，反之亦然。",
+          ],
+        },
+      ],
+      en: [
+        { type: "p", text: "For couples in the UK with Chinese-speaking families - or anyone marrying across two cultures - one language rarely fits everyone. Grandparents may read only Chinese, while colleagues and friends read only English. A bilingual wedding invitation makes every guest feel considered." },
+        { type: "h2", text: "Three ways to make a bilingual invitation" },
+        {
+          type: "table",
+          head: ["Approach", "Pros", "Cons"],
+          rows: [
+            ["Both languages side by side", "One invitation; both families see the same thing", "Can feel crowded, especially with lots of text"],
+            ["Two separate versions", "Each language gets a clean layout", "Two things to send - easy to mix up who gets which"],
+            ["Digital invitation that switches language", "One link; each guest sees their own language", "Needs a platform that supports bilingual content"],
+          ],
+        },
+        { type: "p", text: "On The Vow Page, turning on bilingual mode lets you fill in Chinese and English for each field. Guests whose browser is set to English see the English version, and those set to Chinese see the Chinese version - no need to share separate links." },
+        { type: "h2", text: "Getting names right" },
+        { type: "p", text: "Many couples have a Chinese name, an English name and a passport romanisation. As a rule:" },
+        {
+          type: "ul",
+          items: [
+            "Use the full Chinese name in the Chinese version, e.g. 王大明.",
+            "Use the name friends actually know in the English version, e.g. David Wong - not just a romanisation they won't recognise.",
+            "For a non-Chinese partner, use their usual Chinese name if they have one, or keep their English name in both versions.",
+          ],
+        },
+        { type: "h2", text: "Dates, times and time zones" },
+        { type: "p", text: "Chinese convention is 2027年5月22日（星期六）; British English is “Saturday 22nd May 2027”. Avoid numeric dates like 05/06, which means 5 June in the UK but 6 May in the US - spell the month out." },
+        { type: "p", text: "If relatives in Hong Kong, Taiwan or elsewhere will watch a livestream, state the time zone (“14:00 UK time”). Guests can add a digital invitation to their calendar in one tap, which converts the time to their own time zone." },
+        { type: "h2", text: "Translating family titles" },
+        { type: "p", text: "Chinese invitations often say the wedding is “for our eldest son” (長子) and list parents formally. Translated literally, this reads oddly in English. Adapt it instead: “Mr and Mrs Wong and Mr and Mrs Chan request the pleasure of your company at the marriage of their children David and Mei.” Birth-order details are usually left out." },
+        { type: "h2", text: "Explaining Chinese traditions to English-speaking guests" },
+        { type: "p", text: "If some guests are new to Chinese weddings, add a short note to the English version: what a tea ceremony is, that the banquet may have many courses, and what red envelopes (紅包) mean. It helps everyone relax and join in." },
+        { type: "h2", text: "Translation checklist" },
+        {
+          type: "ul",
+          items: [
+            "Have a bilingual friend or native speaker review both versions - don't rely on machine translation alone.",
+            "Check the date, time and address match exactly in both languages.",
+            "Include the RSVP deadline and dress code in both versions.",
+            "Keep the tone consistent: if the Chinese is formal, the English shouldn't be overly casual, and vice versa.",
+          ],
+        },
+      ],
+    },
+    faqs: [
+      {
+        question: { zh: "雙語喜帖需要分享兩個連結嗎？", en: "Do I need separate links for each language?" },
+        answer: {
+          zh: "在 The Vow Page 摯頁不需要。開啟雙語模式後，同一個連結會依賓客瀏覽器的語言設定，自動顯示中文或英文版本。",
+          en: "Not on The Vow Page. With bilingual mode on, the same link automatically shows Chinese or English based on each guest's browser language.",
+        },
+      },
+      {
+        question: { zh: "英文喜帖要寫護照上的拼音名字嗎？", en: "Should I use passport names on an English invitation?" },
+        answer: {
+          zh: "不一定。建議使用朋友最熟悉的英文名字，讓賓客一看就知道是誰；正式文件才需要用護照名字。",
+          en: "Not necessarily. Use the names guests actually know you by; passport names are only needed for legal paperwork.",
+        },
+      },
+      {
+        question: { zh: "跨國婚禮的喜帖要用哪個國家的時間？", en: "Which time zone should a cross-border wedding invitation use?" },
+        answer: {
+          zh: "以婚禮舉辦地的當地時間為準，並清楚標示，例如「英國時間 14:00」。賓客把婚禮加入行事曆時，會自動換算成當地時間。",
+          en: "Always the local time where the wedding takes place, clearly labelled (e.g. “14:00 UK time”). When guests add it to their calendar, it converts to their own time zone.",
+        },
+      },
+    ],
+  },
+  {
     slug: "digital-vs-paper-wedding-invitations",
     publishedAt: "2026-11-30",
     updatedAt: "2026-11-30",

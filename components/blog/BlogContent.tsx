@@ -198,7 +198,10 @@ function renderBlock(block: Block, i: number) {
 export function BlogPostContent({ post, locale }: { post: BlogPost; locale: Locale }) {
   const path = marketingHref(`/blog/${post.slug}`, locale);
   const url = `${SITE_URL}${path}`;
-  const others = sortedPosts().filter((p) => p.slug !== post.slug);
+  // Capped so the related-posts grid stays a tidy 2x2 as the blog grows.
+  const others = sortedPosts()
+    .filter((p) => p.slug !== post.slug)
+    .slice(0, 4);
   const faqs = post.faqs.map((f) => ({ question: f.question[locale], answer: f.answer[locale] }));
 
   const articleJsonLd = {
