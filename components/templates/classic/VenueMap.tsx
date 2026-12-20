@@ -32,12 +32,22 @@ export function VenueMap({
       }).setView([lat, lng], 16);
 
       // CARTO's basemaps.cartocdn.com now requires an API key we don't have
-      // (tiles come back stamped "API KEY REQUIRED") - OSM's own tile
-      // servers are the keyless fallback.
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19,
-      }).addTo(map);
+      // (tiles come back stamped "API KEY REQUIRED"). Esri's Light Gray
+      // Canvas tiles are the keyless replacement, chosen over plain OSM
+      // tiles because they're pale/grayscale by design, like CARTO's old
+      // light_all style was - the gold tint in classic.css's
+      // .leaflet-tile-pane filter was tuned against that pale palette, and
+      // produces a harsh neon-inverted look on OSM's own busier, more
+      // saturated default colors. Reference adds place/road labels back
+      // on top, since Base alone is unlabeled terrain/landuse only.
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors", maxNativeZoom: 16, maxZoom: 19 },
+      ).addTo(map);
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        { maxNativeZoom: 16, maxZoom: 19 },
+      ).addTo(map);
 
       const pinIcon = L.divIcon({
         className: "",
