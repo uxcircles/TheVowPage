@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useLocale } from "@/components/i18n/LocaleProvider";
+import type { Locale } from "@/lib/i18n/shared";
 import { hero } from "@/lib/i18n/dictionaries/marketing";
 
 /** Position/size of each phone as a fraction of the shared container.
@@ -93,8 +93,17 @@ function PhoneScreen({
   );
 }
 
-export function HeroPhones() {
-  const locale = useLocale();
+export function HeroPhones({
+  locale,
+}: {
+  /** HomePageContent (the only caller) renders outside any LocaleProvider -
+   * the marketing pages are statically pre-rendered per locale rather than
+   * reading the locale cookie, so useLocale()'s context default ("zh")
+   * would otherwise always win regardless of which locale actually
+   * rendered the page (same reasoning as ShowcaseCarousel's own locale
+   * prop). */
+  locale: Locale;
+}) {
   const phone1Ref = useRef<HTMLDivElement>(null);
   const phone2Ref = useRef<HTMLDivElement>(null);
 
@@ -144,12 +153,19 @@ export function HeroPhones() {
           rotateDeg={14}
           override={{ left: 0.085909, top: 0.024582, width: 0.890208, height: 0.950188 }}
         >
+          {/* The scrolling screenshot behind this phone's screen - zh shows
+              demo-gold (matching the showcase section's own default), en
+              shows demo-london so the hero doesn't promise a Taiwan-shot
+              couple to a UK visitor and then show them one elsewhere.
+              width/height are real asset dimensions (not arbitrary), used
+              as load-time aspect hints - the two images aren't the same
+              height, so these have to switch together with the src. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/showcase/demo-gold.webp"
+            src={locale === "en" ? "/showcase/demo-london.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
-            width={375}
-            height={6298}
+            width={locale === "en" ? 385 : 375}
+            height={locale === "en" ? 8467 : 6298}
             className="block w-full animate-hero-screen-pan"
           />
         </PhoneScreen>

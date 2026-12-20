@@ -194,7 +194,7 @@ export function HomePageContent({ locale }: { locale: Locale }) {
           </div>
 
           <Reveal delay={480} className="mx-auto w-full max-w-lg">
-            <HeroPhones />
+            <HeroPhones locale={locale} />
           </Reveal>
         </section>
 
