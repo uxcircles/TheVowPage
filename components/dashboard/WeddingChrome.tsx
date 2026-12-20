@@ -19,7 +19,7 @@ import { setWeddingStatus } from "@/lib/actions/weddings";
 import { createCheckoutSession } from "@/lib/actions/billing";
 import { ClassicTemplate } from "@/components/templates/classic/ClassicTemplate";
 import { localizedText, type ClassicTemplateData } from "@/components/templates/classic/types";
-import { VowPlayTemplate, type VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
+import { VowPlayTemplate, type VowplayPhotos, type VowplayMoment } from "@/components/templates/vowplay/VowPlayTemplate";
 import { AccountMenu } from "@/components/dashboard/AccountMenu";
 import { LocaleProvider, useLocale } from "@/components/i18n/LocaleProvider";
 import { PreviewLocaleToggle } from "@/components/ui/PreviewLocaleToggle";
@@ -57,6 +57,13 @@ export type PreviewSnapshot = {
   templateId: string;
   data: ClassicTemplateData;
   vowplayPhotos: VowplayPhotos;
+  // Episode titles/synopses save immediately on blur via their own server
+  // action (see VowplayMomentTitles), not through this form's submission -
+  // so the snapshot just passes through whatever's already saved, same as
+  // momentPhotoUrls itself. Guestbook has nothing to preview (it's guest-
+  // submitted, unrelated to the couple's own in-progress edits), so the
+  // live preview always shows it empty rather than faking entries.
+  vowplayMoments: VowplayMoment[];
 };
 type PreviewSnapshotFn = (() => PreviewSnapshot) | null;
 
@@ -337,7 +344,13 @@ export function WeddingChrome({
             )}
             <LocaleProvider locale={previewLocale}>
               {previewData.templateId === "vowplay" ? (
-                <VowPlayTemplate data={previewData.data} vowplayPhotos={previewData.vowplayPhotos} locale={previewLocale} />
+                <VowPlayTemplate
+                  data={previewData.data}
+                  vowplayPhotos={previewData.vowplayPhotos}
+                  vowplayMoments={previewData.vowplayMoments}
+                  guestbookMessages={[]}
+                  locale={previewLocale}
+                />
               ) : (
                 <ClassicTemplate data={previewData.data} />
               )}

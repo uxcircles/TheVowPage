@@ -227,7 +227,13 @@ export default async function PublicWeddingPage({
   return (
     <>
       {result.templateId === "vowplay" ? (
-        <VowPlayTemplate data={result.data} vowplayPhotos={result.vowplayPhotos} locale={locale} />
+        <VowPlayTemplate
+          data={result.data}
+          vowplayPhotos={result.vowplayPhotos}
+          vowplayMoments={result.vowplayMoments}
+          guestbookMessages={result.guestbookMessages}
+          locale={locale}
+        />
       ) : (
         <ClassicTemplate data={result.data} />
       )}

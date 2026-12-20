@@ -17,11 +17,11 @@ const TEMPLATES = [
 //
 // templateId lives in TemplateIdProvider (context), not local state, so it's
 // available to other client islands on the page too (VowplayPhotoSlots).
-// Colour/wax-seal genuinely don't apply to VowPlay (confirmed: it's a single
-// fixed champagne-gold look, no per-theme variants exist), so that picker is
-// gated here. Everything else on the page (venue, schedule, photos, etc.)
-// stays visible for both - VowPlay's public page is now really wired up to
-// read it (see VowPlayTemplate), not just a placeholder.
+// Colour now applies to both templates - VowPlay resolves the same gold/
+// rose/blue ids to its own dark-mode palette (see
+// components/templates/vowplay/themes.ts) - but the wax-seal picker is
+// Classic-only (a physical-envelope metaphor with no VowPlay equivalent),
+// so WeddingStylePicker's showSeal prop hides just that part for VowPlay.
 //
 // A <select> rather than the toggle-buttons used elsewhere on this page
 // (colour, seal) deliberately: switching template is a much bigger change
@@ -72,17 +72,7 @@ export function TemplateChoicePicker({
           </svg>
         </div>
       </div>
-      {/* CSS-hidden rather than unmounted while VowPlay is selected: theme/
-          seal each hold a hidden input wired into WeddingEditForm's <form>
-          via the `form=` attribute. Unmounting would drop those inputs from
-          the submission entirely, and updateWeddingContent's `?? "gold"` /
-          `?? "calla"` fallbacks would then silently overwrite whatever
-          colour/seal the couple had actually chosen on Classic - exactly
-          the bug this same reasoning already fixed for momentsStyle (see
-          ClassicOnly's comment). */}
-      <div className={templateId === "classic" ? "" : "hidden"}>
-        <WeddingStylePicker defaultTheme={defaultTheme} defaultSeal={defaultSeal} />
-      </div>
+      <WeddingStylePicker defaultTheme={defaultTheme} defaultSeal={defaultSeal} showSeal={templateId === "classic"} />
     </div>
   );
 }

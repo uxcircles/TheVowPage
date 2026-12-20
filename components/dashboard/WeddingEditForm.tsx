@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { VenueMap } from "@/components/templates/classic/VenueMap";
 import { useEditSaveBar, useEditPreview, useSetDirty, type PreviewSnapshot } from "@/components/dashboard/WeddingChrome";
 import { useTemplateId } from "@/components/dashboard/TemplateIdContext";
-import type { VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
+import type { VowplayPhotos, VowplayMoment } from "@/components/templates/vowplay/VowPlayTemplate";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { editForm } from "@/lib/i18n/dictionaries/dashboard";
 import type { Locale } from "@/lib/i18n/shared";
@@ -53,6 +53,7 @@ export function WeddingEditForm({
   footerPhotoUrl,
   momentPhotoUrls,
   vowplayPhotos,
+  vowplayMoments,
 }: {
   weddingId: string;
   wedding: Tables<"weddings">;
@@ -61,6 +62,7 @@ export function WeddingEditForm({
   footerPhotoUrl: string | null;
   momentPhotoUrls: string[];
   vowplayPhotos: VowplayPhotos;
+  vowplayMoments: VowplayMoment[];
 }) {
   const locale = useLocale();
   // Custom role labels (新郎/新娘 → e.g. "新人一/新人二") and the parents/
@@ -307,7 +309,7 @@ export function WeddingEditForm({
         tagline: String(fd.get("en_tagline") ?? ""),
       },
     };
-    return { templateId, data, vowplayPhotos };
+    return { templateId, data, vowplayPhotos, vowplayMoments };
   }, [
     wedding,
     previewTimezone,
@@ -318,6 +320,7 @@ export function WeddingEditForm({
     footerPhotoUrl,
     momentPhotoUrls,
     vowplayPhotos,
+    vowplayMoments,
     groomLabel,
     brideLabel,
     showFamily,

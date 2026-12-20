@@ -289,6 +289,14 @@ export const draftEditorCopy = {
   bridePhotoLabel: { zh: "新娘親友卡片（新娘為主角）", en: "Bride's Side card (bride as focus)" },
   groomPhotoLabel: { zh: "新郎親友卡片（新郎為主角）", en: "Groom's Side card (groom as focus)" },
   couplePhotoLabel: { zh: "雙方親友卡片（兩人合照）", en: "Both Sides card (couple together)" },
+  vowplayEpisodeTitlesTitle: { zh: "花絮標題與簡介", en: "Episode titles & synopses" },
+  vowplayEpisodeTitlesHint: {
+    zh: "每張花絮照片可以加上標題跟一小段簡介，會顯示在 VowPlay 的瀏覽畫面上。留空的話只會顯示「花絮 1」這種預設編號，不影響照片本身的顯示。",
+    en: "Give each moment photo a title and a short synopsis - they'll show on VowPlay's browsing grid. Left blank, a photo just shows as a plain numbered moment; it'll still display fine either way.",
+  },
+  vowplayEpisodeTitlePlaceholder: { zh: "標題（例如：求婚那一刻）", en: "Title (e.g. The Proposal)" },
+  vowplayEpisodeCaptionPlaceholder: { zh: "簡介（選填）", en: "Synopsis (optional)" },
+  saving: { zh: "儲存中…", en: "Saving…" },
   footerPhotoLabel: { zh: "頁尾照片", en: "Footer photo" },
   momentsTitle: { zh: "婚紗相簿（Moments）", en: "Photo gallery (Moments)" },
   sizeOrTypeInvalid: {

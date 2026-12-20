@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { ClassicTemplateData, ContentEn, ScheduleItem } from "@/components/templates/classic/types";
-import type { VowplayPhotos } from "@/components/templates/vowplay/VowPlayTemplate";
+import type { VowplayPhotos, VowplayMoment, GuestbookMessage } from "@/components/templates/vowplay/VowPlayTemplate";
 import type { Tables } from "@/lib/supabase/database.types";
 import type { Locale } from "@/lib/i18n/shared";
 
@@ -28,6 +28,8 @@ export type PublicWeddingResult =
       status: "ok";
       data: ClassicTemplateData;
       vowplayPhotos: VowplayPhotos;
+      vowplayMoments: VowplayMoment[];
+      guestbookMessages: GuestbookMessage[];
       isDemo: boolean;
       primaryLocale: Locale;
       templateId: string;
@@ -62,6 +64,16 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
     .select("*")
     .eq("wedding_id", wedding.id)
     .order("sort_order", { ascending: true });
+
+  // Only VowPlay displays these publicly, but fetching is cheap and keeps
+  // this function's shape consistent (always return both templates' data,
+  // let the renderer decide what to use) rather than branching the fetch
+  // itself on template_id.
+  const { data: guestbookRows } = await supabase
+    .from("guestbook_messages")
+    .select("*")
+    .eq("wedding_id", wedding.id)
+    .order("created_at", { ascending: false });
 
   const publicUrl = (path: string) =>
     supabase.storage.from("wedding-photos").getPublicUrl(path).data.publicUrl;
@@ -117,6 +129,17 @@ export const getPublicWeddingData = cache(async (slug: string): Promise<PublicWe
       groom: groomPhoto ? publicUrl(groomPhoto.storage_path) : null,
       couple: couplePhoto ? publicUrl(couplePhoto.storage_path) : null,
     },
+    vowplayMoments: moments.map((p) => ({
+      url: publicUrl(p.storage_path),
+      title: p.title,
+      caption: p.caption,
+    })),
+    guestbookMessages: (guestbookRows ?? []).map((r) => ({
+      id: r.id,
+      name: r.name,
+      message: r.message,
+      createdAt: r.created_at,
+    })),
     isDemo: wedding.is_demo,
     primaryLocale: wedding.primary_locale === "en" ? "en" : "zh",
     templateId: wedding.template_id,

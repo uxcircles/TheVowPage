@@ -16,9 +16,18 @@ import { draftEditorCopy } from "@/lib/i18n/dictionaries/dashboard";
 export function WeddingStylePicker({
   defaultTheme,
   defaultSeal,
+  showSeal = true,
 }: {
   defaultTheme: string;
   defaultSeal: string;
+  // The colour swatches (gold/rose/blue) apply to both templates - VowPlay
+  // just resolves them to its own dark-mode palette (see
+  // components/templates/vowplay/themes.ts) - but the wax-seal picker is a
+  // physical-envelope metaphor that has no equivalent in VowPlay's digital
+  // Netflix-style UI, so it's hidden there. CSS-hidden, not unmounted: same
+  // "keep the hidden input submitting" reasoning as everywhere else this
+  // picker's inputs get conditionally shown (see ClassicOnly's comment).
+  showSeal?: boolean;
 }) {
   const locale = useLocale();
   const [theme, setTheme] = useState(defaultTheme);
@@ -36,15 +45,17 @@ export function WeddingStylePicker({
           setDirty(true);
         }}
       />
-      <p className="mb-2 mt-6 text-sm font-medium text-foreground">{draftEditorCopy.sealLabel[locale]}</p>
-      <input type="hidden" name="seal" value={sealDesign} form={FORM_ID} />
-      <SealPicker
-        value={sealDesign}
-        onChange={(v) => {
-          setSealDesign(v);
-          setDirty(true);
-        }}
-      />
+      <div className={showSeal ? "" : "hidden"}>
+        <p className="mb-2 mt-6 text-sm font-medium text-foreground">{draftEditorCopy.sealLabel[locale]}</p>
+        <input type="hidden" name="seal" value={sealDesign} form={FORM_ID} />
+        <SealPicker
+          value={sealDesign}
+          onChange={(v) => {
+            setSealDesign(v);
+            setDirty(true);
+          }}
+        />
+      </div>
     </div>
   );
 }

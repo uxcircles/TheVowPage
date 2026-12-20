@@ -241,6 +241,25 @@ export async function moveMomentPhoto(weddingId: string, photoId: string, direct
   revalidatePath(`/dashboard/${weddingId}/edit`);
 }
 
+// VowPlay-only: a moment photo's episode title/synopsis (wedding_photos.
+// title/caption) - Classic never reads either column, so this has no
+// Classic equivalent to touch. `eq("wedding_id", weddingId)` isn't load-
+// bearing for the RLS check itself (wedding_photos_update_own already
+// re-derives ownership from the row's own wedding_id), it just guards
+// against a stale photoId from a different wedding silently updating the
+// wrong row.
+export async function updateMomentPhotoDetails(weddingId: string, photoId: string, title: string, caption: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase
+    .from("wedding_photos")
+    .update({ title: title.trim(), caption: caption.trim() })
+    .eq("id", photoId)
+    .eq("wedding_id", weddingId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/dashboard/${weddingId}/edit`);
+}
+
 // Used by desktop drag-and-drop, which can drop a photo anywhere in the
 // grid in one gesture (not just swap with a neighbour like moveMomentPhoto
 // above) - orderedPhotoIds is the full Moments list in its new order.

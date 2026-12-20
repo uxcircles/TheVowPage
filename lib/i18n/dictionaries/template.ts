@@ -143,6 +143,13 @@ export const vowplayCopy = {
   appleOutlook: { zh: "Apple / Outlook", en: "Apple / Outlook" },
   rsvpButton: { zh: "填寫 RSVP", en: "RSVP" },
   switchProfile: { zh: "切換身份", en: "Switch profile" },
+  continueWatching: { zh: "繼續觀看", en: "Continue Watching" },
+  allEpisodes: { zh: "完整故事：全部集數", en: "The Full Story: All Episodes" },
+  guestbook: { zh: "賓客留言", en: "Guestbook" },
+  guestbookNamePlaceholder: { zh: "你的名字", en: "Your name" },
+  guestbookMessagePlaceholder: { zh: "給新人的祝福", en: "Leave a message for the couple" },
+  guestbookSubmit: { zh: "送出", en: "Post" },
+  guestbookEmpty: { zh: "還沒有人留言，當第一個吧！", en: "No messages yet - be the first!" },
 };
 
 export const notFoundCopy = {

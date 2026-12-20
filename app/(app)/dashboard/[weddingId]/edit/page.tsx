@@ -10,6 +10,7 @@ import { HeroFamilyFooterPhotos } from "@/components/dashboard/HeroFamilyFooterP
 import { VowplayPhotoSlots } from "@/components/dashboard/VowplayPhotoSlots";
 import { ClassicOnly } from "@/components/dashboard/ClassicOnly";
 import { MomentsGallery } from "@/components/dashboard/MomentsGallery";
+import { VowplayMomentTitles } from "@/components/dashboard/VowplayMomentTitles";
 import { EditorCard } from "@/components/ui/EditorCard";
 import { getLocale } from "@/lib/i18n/locale";
 import { editPageCopy, draftEditorCopy } from "@/lib/i18n/dictionaries/dashboard";
@@ -89,6 +90,10 @@ export default async function EditWeddingPage({
                 </div>
               </ClassicOnly>
             </EditorCard>
+            <VowplayMomentTitles
+              weddingId={weddingId}
+              photos={moments.map((p) => ({ id: p.id, url: publicUrl(p.storage_path), title: p.title, caption: p.caption }))}
+            />
           </div>
         </section>
 
@@ -106,6 +111,7 @@ export default async function EditWeddingPage({
               groom: groomPhoto ? publicUrl(groomPhoto.storage_path) : null,
               couple: couplePhoto ? publicUrl(couplePhoto.storage_path) : null,
             }}
+            vowplayMoments={moments.map((p) => ({ url: publicUrl(p.storage_path), title: p.title, caption: p.caption }))}
           />
         </section>
       </div>
