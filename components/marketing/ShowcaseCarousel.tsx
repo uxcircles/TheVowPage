@@ -24,15 +24,29 @@ function computeScrollPct(img: HTMLImageElement): number {
   return Math.max(0, (1 - CONTAINER_ASPECT / imageAspect) * 100);
 }
 
+export type ShowcaseEntry = {
+  theme: ClassicTheme;
+  /** The actual /w/[slug] this card links to and sources its images from -
+   * independent of theme.id so two cards can share a color palette (the
+   * UK showcase entry reuses the "blue" theme for its styling but points
+   * at demo-london, not demo-blue). */
+  slug: string;
+};
+
 function ShowcaseCard({
-  theme,
+  entry,
   locale,
   isActive,
 }: {
-  theme: ClassicTheme;
+  entry: ShowcaseEntry;
   locale: Locale;
   isActive: boolean;
 }) {
+  const { theme, slug } = entry;
+  // Asset filenames drop the slug's "demo-" prefix (demo-gold -> gold.webp
+  // / show-gold.webp) - kept as one derived value rather than repeating the
+  // same .replace() at each image's src.
+  const assetId = slug.replace(/^demo-/, "");
   const [hovered, setHovered] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   // Real pointer-hover devices only - checked once on mount rather than
@@ -60,7 +74,7 @@ function ShowcaseCard({
 
   return (
     <Link
-      href={`/w/demo-${theme.id}`}
+      href={`/w/${slug}`}
       className={`group block transition-transform duration-500 ease-out ${isActive ? "-translate-y-2" : ""}`}
       onMouseEnter={() => {
         if (canHoverRef.current) setHovered(true);
@@ -97,7 +111,7 @@ function ShowcaseCard({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               ref={scrollImageRef}
-              src={`/showcase/demo-${theme.id}.webp`}
+              src={`/showcase/demo-${assetId}.webp`}
               alt={theme.name[locale]}
               className="absolute inset-x-0 top-[-11%] w-full"
               style={{
@@ -116,7 +130,7 @@ function ShowcaseCard({
             <div className="h-full w-full overflow-hidden rounded">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/showcase/show-${theme.id}.webp`}
+                src={`/showcase/show-${assetId}.webp`}
                 alt={theme.name[locale]}
                 className="h-full w-full object-cover"
               />
@@ -143,24 +157,29 @@ function ShowcaseCard({
   );
 }
 
-/** Cycles a "熱門配色" highlight across the theme cards so the showcase grid
- * has some motion instead of sitting static once revealed. Each card links
- * to a real, published demo wedding (/w/demo-{themeId}) rather than just
- * showing the static mockup, so visitors can see the actual product.
+/** Cycles a "熱門配色" highlight across the cards so the showcase grid has
+ * some motion instead of sitting static once revealed. Each card links to
+ * a real, published demo wedding (/w/{slug}) rather than just showing a
+ * static mockup, so visitors can see the actual product - slug is kept
+ * independent of theme.id so a card can borrow a theme's palette for its
+ * styling without actually being that theme's own demo (the UK showcase
+ * entry uses the "blue" theme's colors but points at demo-london).
  *
  * The card shows a real engagement photo by default (public/showcase/
- * show-{themeId}.webp) in a polaroid-style frame tinted with the theme's
+ * show-{assetId}.webp) in a polaroid-style frame tinted with the theme's
  * own cream color - on hover (hover-capable devices only) it crossfades to
  * a real, full-page screenshot of the matching demo wedding
- * (public/showcase/demo-{themeId}.webp, regenerate via
- * scripts/capture-showcase-screenshots.mjs if the demo content changes)
- * and starts the same slow scroll-through as before, so hovering still
- * previews the actual product rather than just another static photo. */
+ * (public/showcase/demo-{assetId}.webp, regenerate via
+ * scripts/capture-showcase-screenshots.mjs if the demo content changes;
+ * demo-london.webp was hand-assembled from source photos instead - see its
+ * own history) and starts the same slow scroll-through as before, so
+ * hovering still previews the actual product rather than just another
+ * static photo. */
 export function ShowcaseCarousel({
-  themes,
+  entries,
   locale,
 }: {
-  themes: ClassicTheme[];
+  entries: ShowcaseEntry[];
   /** HomePageContent (the only caller) renders outside any LocaleProvider -
    * the marketing pages are statically pre-rendered per locale rather than
    * reading the locale cookie, so useLocale()'s context default ("zh")
@@ -171,15 +190,15 @@ export function ShowcaseCarousel({
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setActive((a) => (a + 1) % themes.length), 3200);
+    const id = setInterval(() => setActive((a) => (a + 1) % entries.length), 3200);
     return () => clearInterval(id);
-  }, [themes.length]);
+  }, [entries.length]);
 
   return (
     <>
-      {themes.map((theme, i) => (
-        <Reveal key={theme.name.zh} delay={(i % 4) * 100}>
-          <ShowcaseCard theme={theme} locale={locale} isActive={active === i} />
+      {entries.map((entry, i) => (
+        <Reveal key={entry.slug} delay={(i % 4) * 100}>
+          <ShowcaseCard entry={entry} locale={locale} isActive={active === i} />
         </Reveal>
       ))}
     </>

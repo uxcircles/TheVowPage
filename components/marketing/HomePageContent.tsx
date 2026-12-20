@@ -5,7 +5,8 @@ import { HeroPhones } from "@/components/marketing/HeroPhones";
 import { Reveal } from "@/components/marketing/Reveal";
 import { ShowcaseCarousel } from "@/components/marketing/ShowcaseCarousel";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { CLASSIC_THEMES } from "@/components/templates/classic/themes";
+import { CLASSIC_THEMES, getClassicTheme } from "@/components/templates/classic/themes";
+import type { ShowcaseEntry } from "@/components/marketing/ShowcaseCarousel";
 import { headingFont } from "@/lib/fonts";
 import type { Locale } from "@/lib/i18n/shared";
 import { marketingHref } from "@/lib/i18n/marketingPaths";
@@ -106,7 +107,19 @@ function PhoneIcon() {
 
 const BENEFIT_ICONS = [ShareIcon, LeafIcon, ClipboardCheckIcon, MapPinIcon, EditIcon, PhoneIcon];
 
+// The zh homepage shows all 3 color themes, each as its own real demo
+// (/w/demo-{gold,rose,blue}). The en homepage shows a single UK-specific
+// demo instead (/w/demo-london, a real Scottish wedding shoot) - a
+// relatable example for that audience rather than the same Taiwan-shot
+// couple presented in English. It borrows the "blue" theme's palette
+// since the real photos' bouquet is blue-toned, but is a distinct wedding
+// from demo-blue (see ShowcaseEntry's slug field).
+const EN_SHOWCASE_ENTRIES: ShowcaseEntry[] = [{ theme: getClassicTheme("blue"), slug: "demo-london" }];
+
 export function HomePageContent({ locale }: { locale: Locale }) {
+  const showcaseEntries: ShowcaseEntry[] =
+    locale === "en" ? EN_SHOWCASE_ENTRIES : CLASSIC_THEMES.map((theme) => ({ theme, slug: `demo-${theme.id}` }));
+
   return (
     <div className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteJsonLd(locale))} />
@@ -259,9 +272,13 @@ export function HomePageContent({ locale }: { locale: Locale }) {
               <h2 className={`${headingFont.className} mt-3 text-3xl font-semibold text-foreground`}>{showcaseSection.title[locale]}</h2>
               <p className="mt-3 max-w-lg text-[var(--brand-ink-soft)]">{showcaseSection.intro[locale]}</p>
             </Reveal>
-            <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              <ShowcaseCarousel themes={CLASSIC_THEMES} locale={locale} />
-              <Reveal delay={(CLASSIC_THEMES.length % 4) * 100}>
+            <div
+              className={`mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 ${
+                showcaseEntries.length > 2 ? "lg:grid-cols-4" : "lg:max-w-xl"
+              }`}
+            >
+              <ShowcaseCarousel entries={showcaseEntries} locale={locale} />
+              <Reveal delay={(showcaseEntries.length % 4) * 100}>
                 <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--brand-line)] text-center">
                   <p className={`${displayFont.className} text-lg text-[var(--brand-ink-soft)]`}>
                     {showcaseSection.comingSoon[locale]}
