@@ -170,11 +170,14 @@ function ShowcaseCard({
  * own cream color - on hover (hover-capable devices only) it crossfades to
  * a real, full-page screenshot of the matching demo wedding
  * (public/showcase/demo-{assetId}.webp, regenerate via
- * scripts/capture-showcase-screenshots.mjs if the demo content changes;
- * demo-london.webp was hand-assembled from source photos instead - see its
- * own history) and starts the same slow scroll-through as before, so
- * hovering still previews the actual product rather than just another
- * static photo. */
+ * scripts/capture-showcase-screenshots.mjs for gold/rose/blue, or
+ * scripts/capture-demo-london.mjs for demo-london specifically - it needs
+ * an explicit locale=en cookie, a real scratch gesture on the ScratchCard
+ * canvas, and per-viewport stitching instead of a single fullPage
+ * screenshot, since several sections' reveal animations are driven by live
+ * scroll position rather than a persistent IntersectionObserver class) and
+ * starts the same slow scroll-through as before, so hovering still
+ * previews the actual product rather than just another static photo. */
 export function ShowcaseCarousel({
   entries,
   locale,

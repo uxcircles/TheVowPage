@@ -1,0 +1,117 @@
+// One-off capture for public/showcase/{demo,show}-london.webp - kept
+// separate from capture-showcase-screenshots.mjs because this demo needs
+// extra steps the gold/rose/blue capture doesn't: an explicit locale=en
+// cookie (this wedding's primary_locale is "en", and a cookie-less
+// Playwright session otherwise defaults to zh), a real scratch gesture to
+// clear the ScratchCard canvas (there's no dev bypass - checkProgress()
+// only reveals once >50% of the canvas is actually cleared), and manual
+// per-viewport stitching instead of Playwright's own `fullPage: true`.
+//
+// fullPage doesn't work here: several sections (the Moments stacked-photo
+// deck, the Schedule flower/timeline, the footer) don't use the simple
+// "reveal once, keep a class" IntersectionObserver pattern - their
+// opacity/transform is recomputed from the live window.innerHeight and
+// scrollY on every scroll/resize event (see the two scroll-driven
+// useEffects in ClassicTemplate.tsx). Playwright's fullPage screenshot
+// resizes the viewport to the full document height to capture it in one
+// shot, which fires a native resize event - these effects then recompute
+// using that now-enormous viewport height, landing on a totally different
+// (usually reset-looking) state than whatever was on screen a moment ago.
+// Capturing each real viewport-sized scroll position separately and
+// stitching the bitmaps ourselves sidesteps that entirely.
+//
+//   npm install --no-save playwright
+//   npx playwright install chromium
+//   npm run dev -- -p 3224  (in another terminal)
+//   node scripts/capture-demo-london.mjs
+//   (then stitch-demo-london.py converts the frames to the final .webp)
+
+import { chromium } from "playwright";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const FRAMES_DIR = path.join(ROOT, ".capture-frames");
+const SITE_URL = process.env.CAPTURE_SITE_URL ?? "http://localhost:3224";
+const VIEWPORT = { width: 375, height: 700 };
+
+rmSync(FRAMES_DIR, { recursive: true, force: true });
+mkdirSync(FRAMES_DIR, { recursive: true });
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: VIEWPORT });
+await context.addCookies([{ name: "locale", value: "en", domain: "localhost", path: "/" }]);
+const page = await context.newPage();
+
+await page.goto(`${SITE_URL}/w/demo-london`, { waitUntil: "networkidle" });
+// Without this, window.scrollTo() animates smoothly and reading
+// window.scrollY right after calling it returns a stale, one-step-lagged
+// position (wherever the PREVIOUS scroll's animation had settled to, not
+// this call's target) - which both misaligns every frame's paste offset
+// and makes the final two frames (whose targets both overshoot and clamp
+// to the same max scroll position) look like genuine duplicates once
+// stitched.
+await page.addStyleTag({ content: "html, body { scroll-behavior: auto !important; }" });
+
+const seal = await page.$(".wax-seal");
+if (seal) {
+  await seal.click();
+  await page.waitForTimeout(1500); // envelope-open + reveal transition
+}
+
+// Scratch the ScratchCard's canvas for real, dragging a dense serpentine
+// pass across it - checkProgress() samples a grid of pixels and only
+// reveals once >50% are cleared, so a couple of corner-to-corner swipes
+// isn't enough.
+await page.locator(".scratch-canvas").scrollIntoViewIfNeeded();
+const canvasBox = await page.locator(".scratch-canvas").boundingBox();
+if (canvasBox) {
+  const rows = 10;
+  await page.mouse.move(canvasBox.x + 2, canvasBox.y + 2);
+  await page.mouse.down();
+  for (let row = 0; row <= rows; row++) {
+    const y = canvasBox.y + (row / rows) * canvasBox.height;
+    const steps = 14;
+    for (let s = 0; s <= steps; s++) {
+      const x = canvasBox.x + (row % 2 === 0 ? s / steps : 1 - s / steps) * canvasBox.width;
+      await page.mouse.move(x, y, { steps: 2 });
+    }
+  }
+  await page.mouse.up();
+  await page.waitForTimeout(5000); // let the confetti burst finish and clear
+}
+
+// Hide the floating "Try this design" CTA so it doesn't get baked into the
+// static showcase image - that button only makes sense on the live page.
+await page.addStyleTag({ content: ".fixed { display: none !important; }" });
+
+// Walk down the page one real viewport at a time, screenshotting each
+// position as its own frame (not fullPage) so every scroll-driven effect
+// recomputes against the actual, unchanged viewport size.
+const manifest = [];
+let lastY = -1;
+let y = 0;
+let i = 0;
+while (true) {
+  await page.evaluate((target) => window.scrollTo(0, target), y);
+  // .reveal's CSS transition is 1s (opacity+transform, classic.css) - wait
+  // it out so each frame captures the settled state, not mid-fade.
+  await page.waitForTimeout(1300);
+  const actualY = await page.evaluate(() => window.scrollY);
+  // scrollTo clamps past the max scroll position, so once we've reached
+  // the bottom, further iterations would land on the same actualY as the
+  // last one - check and stop *before* capturing a duplicate frame of it.
+  if (actualY === lastY) break;
+  const file = path.join(FRAMES_DIR, `frame_${String(i).padStart(3, "0")}.png`);
+  await page.screenshot({ path: file });
+  manifest.push({ file, y: actualY });
+  lastY = actualY;
+  y += VIEWPORT.height;
+  i++;
+}
+
+writeFileSync(path.join(FRAMES_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
+console.log(`captured ${manifest.length} frames to ${FRAMES_DIR}`);
+
+await browser.close();
