@@ -31,8 +31,11 @@ export function VenueMap({
         zoomControl: true,
       }).setView([lat, lng], 16);
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
+      // CARTO's basemaps.cartocdn.com now requires an API key we don't have
+      // (tiles come back stamped "API KEY REQUIRED") - OSM's own tile
+      // servers are the keyless fallback.
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
       }).addTo(map);
 
