@@ -164,8 +164,8 @@ export function HeroPhones({
           <img
             src={locale === "en" ? "/showcase/demo-london.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
-            width={locale === "en" ? 385 : 375}
-            height={locale === "en" ? 8467 : 6298}
+            width={375}
+            height={locale === "en" ? 8837 : 6298}
             className="block w-full animate-hero-screen-pan"
           />
         </PhoneScreen>
