@@ -98,10 +98,20 @@ await page.addStyleTag({ content: ".fixed { display: none !important; }" });
 // the rest of the page captures several of its intermediate stacking
 // states - which, once stitched, all land at roughly the same screen
 // position and look like a pile of overlapping, mis-cropped photos.
-// Instead: scroll to 95% through the section's own band (settles on the
-// last photo, fully fronted, with the others faded into depth behind it
-// - see depthKeyframes in ClassicTemplate.tsx), capture that one frame,
-// then jump straight past the rest of the section's scroll range.
+// Instead: scroll to exactly the point where progress===1 (the last
+// photo's slide-in transform only fully resolves to depthKeyframes[0],
+// its settled front-and-center position, right at progress 1 - short of
+// that it's still mid-slide, off-center). That point is NOT the
+// section's own bottom edge, though: .moments's sticky child
+// (.stack-viewport, height:100vh) only stays pinned to the viewport
+// while the section still has one more viewport's worth of height left
+// to scroll through (see ClassicTemplate.tsx's totalScrollable = section
+// height - vh). Scrolling the section's full height, as if targeting its
+// bottom edge, overshoots that by one whole viewport - the sticky
+// element has already unpinned and scrolled away with its parent by
+// then, so the "final" frame came out with the photo's card shoved
+// partway off the top of the screen instead of centered.
+
 const momentsBounds = await page.evaluate(() => {
   const el = document.querySelector(".moments");
   if (!el) return null;
@@ -131,10 +141,17 @@ while (true) {
   if (
     momentsBounds &&
     !momentsHandled &&
-    scrollTarget >= momentsBounds.top &&
+    // Trigger as soon as THIS frame's own 700px-tall capture range would
+    // start overlapping the section, not just once scrollTarget itself
+    // has already landed inside it - otherwise the frame right before
+    // the jump still peeks at Moments' very first photo mid-slide-in
+    // (since its bottom edge already reaches past momentsBounds.top),
+    // so the stitched image showed that half-cropped photo immediately
+    // followed by the jump frame's fully-settled one.
+    scrollTarget + VIEWPORT.height > momentsBounds.top &&
     scrollTarget < momentsBounds.top + momentsBounds.height
   ) {
-    effectiveTarget = Math.round(momentsBounds.top + momentsBounds.height * 0.95);
+    effectiveTarget = Math.round(momentsBounds.top + momentsBounds.height - VIEWPORT.height);
     isMomentsJump = true;
   }
 
