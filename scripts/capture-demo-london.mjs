@@ -90,28 +90,94 @@ if (canvasBox) {
 // static showcase image - that button only makes sense on the live page.
 await page.addStyleTag({ content: ".fixed { display: none !important; }" });
 
+// The Moments section is a position:sticky stacked-photo deck (see
+// ClassicTemplate.tsx) - its DOM height is stretched to `vh + (N-1) *
+// vh*0.9` to give the sticky effect room to animate through N photos as
+// you scroll, but visually the deck barely moves on screen during that
+// whole stretch. Walking it at a normal viewport-per-step cadence like
+// the rest of the page captures several of its intermediate stacking
+// states - which, once stitched, all land at roughly the same screen
+// position and look like a pile of overlapping, mis-cropped photos.
+// Instead: scroll to 95% through the section's own band (settles on the
+// last photo, fully fronted, with the others faded into depth behind it
+// - see depthKeyframes in ClassicTemplate.tsx), capture that one frame,
+// then jump straight past the rest of the section's scroll range.
+const momentsBounds = await page.evaluate(() => {
+  const el = document.querySelector(".moments");
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return { top: rect.top + window.scrollY, height: el.offsetHeight };
+});
+
 // Walk down the page one real viewport at a time, screenshotting each
 // position as its own frame (not fullPage) so every scroll-driven effect
 // recomputes against the actual, unchanged viewport size.
+//
+// scrollTarget drives which real page position we capture next; outputY
+// is the paste position in the FINAL stitched image, tracked separately
+// because the Moments jump below skips ~1900px of real scroll distance
+// for a single frame - pasting that frame at its real scrollTarget would
+// leave most of its 700px screenshot immediately overwritten by the next
+// (non-skipped) frame pasted right after it.
 const manifest = [];
-let lastY = -1;
-let y = 0;
+let lastScrollY = -1;
+let scrollTarget = 0;
+let outputY = 0;
 let i = 0;
+let momentsHandled = false;
 while (true) {
-  await page.evaluate((target) => window.scrollTo(0, target), y);
+  let effectiveTarget = scrollTarget;
+  let isMomentsJump = false;
+  if (
+    momentsBounds &&
+    !momentsHandled &&
+    scrollTarget >= momentsBounds.top &&
+    scrollTarget < momentsBounds.top + momentsBounds.height
+  ) {
+    effectiveTarget = Math.round(momentsBounds.top + momentsBounds.height * 0.95);
+    isMomentsJump = true;
+  }
+
+  await page.evaluate((target) => window.scrollTo(0, target), effectiveTarget);
   // .reveal's CSS transition is 1s (opacity+transform, classic.css) - wait
   // it out so each frame captures the settled state, not mid-fade.
   await page.waitForTimeout(1300);
-  const actualY = await page.evaluate(() => window.scrollY);
+  const actualScrollY = await page.evaluate(() => window.scrollY);
   // scrollTo clamps past the max scroll position, so once we've reached
-  // the bottom, further iterations would land on the same actualY as the
-  // last one - check and stop *before* capturing a duplicate frame of it.
-  if (actualY === lastY) break;
+  // the bottom, further iterations would land on the same actualScrollY
+  // as the last one - check and stop *before* capturing a duplicate frame.
+  if (actualScrollY === lastScrollY) break;
   const file = path.join(FRAMES_DIR, `frame_${String(i).padStart(3, "0")}.png`);
   await page.screenshot({ path: file });
-  manifest.push({ file, y: actualY });
-  lastY = actualY;
-  y += VIEWPORT.height;
+  // Near the bottom, scrollTo clamps to the max scroll position, so the
+  // real distance from the last frame can end up less than a full
+  // viewport (e.g. 404px instead of 700px) - advancing the output by a
+  // flat VIEWPORT.height anyway would paste ~300px of genuinely
+  // overlapping content into two different output slots, duplicating
+  // whatever's there (this is how the footer photo ended up appearing
+  // twice). Advance by the frame's own ACTUAL displacement instead, so
+  // the output never contains more vertical content than was really
+  // scrolled through. The Moments jump is the one deliberate exception -
+  // it intentionally skips ~1900px of real distance for a single frame,
+  // and should still only occupy one normal frame's worth of output.
+  if (lastScrollY !== -1) {
+    outputY += isMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
+  }
+  manifest.push({ file, y: outputY });
+  lastScrollY = actualScrollY;
+
+  if (isMomentsJump) {
+    momentsHandled = true;
+    // Continue from where THIS frame's own content actually ends
+    // (effectiveTarget + one viewport), not momentsBounds.top+height -
+    // those two numbers rarely match exactly, and the gap between them
+    // showed up as a second frame whose content almost entirely
+    // overlapped this one, duplicating whatever came right after Moments
+    // (the Venue section) once both got pasted at their own output slot.
+    scrollTarget = effectiveTarget + VIEWPORT.height;
+  } else {
+    scrollTarget += VIEWPORT.height;
+  }
   i++;
 }
 
