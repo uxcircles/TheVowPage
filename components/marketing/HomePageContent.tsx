@@ -109,15 +109,21 @@ const BENEFIT_ICONS = [ShareIcon, LeafIcon, ClipboardCheckIcon, MapPinIcon, Edit
 
 // The zh homepage shows all 3 color themes, each as its own real demo
 // (/w/demo-{gold,rose,blue}). The en homepage shows UK-specific demos
-// instead (a real Scottish wedding shoot) - relatable examples for that
-// audience rather than the same Taiwan-shot couple presented in English.
-// /w/demo-london is the only one actually published under that slug (kept
-// as-is rather than renamed to avoid touching its URL/wedding record) -
-// its showcase images are named demo-blue-uk.webp/show-blue-uk.webp to
-// match the "blue" theme it borrows (the real photos' bouquet is
-// blue-toned) and to sit alongside the other *-uk assets, hence assetId
-// overriding what slug alone would derive (see ShowcaseEntry).
+// instead (the same real Scottish wedding shoot, one per theme color) -
+// relatable examples for that audience rather than the same Taiwan-shot
+// couple presented in English. demo-gold-uk and demo-rose-uk are their
+// own wedding records/slugs (own storage paths too, even though the
+// actual photo files are identical to demo-london's - keeps each demo
+// independently editable later rather than sharing paths). demo-london
+// is the odd one out: it predates the *-uk naming convention and was
+// kept as-is rather than renamed to avoid touching its URL/wedding
+// record - only its showcase images were renamed to demo-blue-uk.webp/
+// show-blue-uk.webp, hence assetId overriding what slug alone would
+// derive (see ShowcaseEntry). The other two don't need assetId since
+// their slugs already end in "-uk".
 const EN_SHOWCASE_ENTRIES: ShowcaseEntry[] = [
+  { theme: getClassicTheme("gold"), slug: "demo-gold-uk" },
+  { theme: getClassicTheme("rose"), slug: "demo-rose-uk" },
   { theme: getClassicTheme("blue"), slug: "demo-london", assetId: "blue-uk" },
 ];
 

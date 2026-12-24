@@ -85,6 +85,32 @@ if (canvasBox) {
 // static showcase image - that button only makes sense on the live page.
 await page.addStyleTag({ content: ".fixed { display: none !important; }" });
 
+// The Moments section is a position:sticky stacked-photo deck (see
+// ClassicTemplate.tsx) - its DOM height is stretched to `vh + (N-1) *
+// vh*0.9` to give the sticky effect room to animate through N photos as
+// you scroll, but visually the deck barely moves on screen during that
+// whole stretch. Walking it at a normal viewport-per-step cadence like
+// the rest of the page captures several of its intermediate stacking
+// states - which, once stitched, all land at roughly the same screen
+// position and look like a pile of overlapping, mis-cropped photos.
+// Instead: scroll to exactly the point where progress===1 (the last
+// photo's slide-in transform only fully resolves to depthKeyframes[0],
+// its settled front-and-center position, right at progress 1 - short of
+// that it's still mid-slide, off-center). That point is NOT the
+// section's own bottom edge, though: .moments's sticky child
+// (.stack-viewport, height:100vh) only stays pinned to the viewport
+// while the section still has one more viewport's worth of height left
+// to scroll through (totalScrollable = section height - vh in
+// ClassicTemplate.tsx), so the jump target is top+height-viewport, not
+// top+height. Capture that one frame, then jump straight past the rest
+// of the section's scroll range.
+const momentsBounds = await page.evaluate(() => {
+  const el = document.querySelector(".moments");
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return { top: rect.top + window.scrollY, height: el.offsetHeight };
+});
+
 // Walk down the page one real viewport at a time, screenshotting each
 // position as its own frame (not fullPage) so every scroll-driven effect
 // recomputes against the actual, unchanged viewport size. Deliberately
@@ -92,28 +118,72 @@ await page.addStyleTag({ content: ".fixed { display: none !important; }" });
 // the schedule/footer items' opacity is forced to 1 only while scroll
 // position is at/near document max (see ClassicTemplate.tsx's
 // atMaxScroll), and scrolling away from there fades them back out.
-const scrollHeight = await page.evaluate(() => document.body.scrollHeight);
+//
+// scrollTarget drives which real page position we capture next; outputY
+// is the paste position in the final stitched image, tracked separately
+// because of two things that can each make a frame's real scroll
+// distance from the last one not equal to one full viewport: the
+// Moments jump (skips ~1900px for a single frame - pasting it at its
+// real scrollTarget would leave most of its capture immediately
+// overwritten by the next, non-skipped frame), and scrollTo clamping
+// near the bottom of the page (the real distance can end up less than a
+// full viewport - advancing the output by a flat step anyway would paste
+// genuinely overlapping content into two different output slots,
+// duplicating whatever's there). Output advances by each frame's own
+// actual displacement, except the Moments jump, which always advances by
+// exactly one viewport regardless of how far it really skipped.
 const manifest = [];
-let lastY = -1;
-let y = 0;
+let lastScrollY = -1;
+let scrollTarget = 0;
+let outputY = 0;
 let i = 0;
+let momentsHandled = false;
 while (true) {
-  await page.evaluate((target) => window.scrollTo(0, target), y);
+  let effectiveTarget = scrollTarget;
+  let isMomentsJump = false;
+  if (
+    momentsBounds &&
+    !momentsHandled &&
+    // Trigger as soon as this frame's own viewport-tall capture range
+    // would start overlapping the section, not just once scrollTarget
+    // itself has already landed inside it - otherwise the frame right
+    // before the jump still peeks at Moments' first photo mid-slide-in.
+    scrollTarget + VIEWPORT.height > momentsBounds.top &&
+    scrollTarget < momentsBounds.top + momentsBounds.height
+  ) {
+    effectiveTarget = Math.round(momentsBounds.top + momentsBounds.height - VIEWPORT.height);
+    isMomentsJump = true;
+  }
+
+  await page.evaluate((target) => window.scrollTo(0, target), effectiveTarget);
   // .reveal's CSS transition is 1s (opacity+transform, classic.css) - wait
   // it out so each frame captures the settled state, not mid-fade.
   await page.waitForTimeout(1300);
-  const actualY = await page.evaluate(() => window.scrollY);
+  const actualScrollY = await page.evaluate(() => window.scrollY);
   // scrollTo clamps past the max scroll position, so once we've reached
-  // the bottom, further iterations would land on the same actualY as the
-  // last one - check and stop *before* capturing a duplicate frame of it.
-  if (actualY === lastY) break;
+  // the bottom, further iterations would land on the same actualScrollY
+  // as the last one - check and stop *before* capturing a duplicate frame.
+  if (actualScrollY === lastScrollY) break;
   const file = path.join(FRAMES_DIR, `frame_${String(i).padStart(3, "0")}.png`);
   await page.screenshot({ path: file });
-  manifest.push({ file, y: actualY });
-  lastY = actualY;
-  y += VIEWPORT.height;
+  if (lastScrollY !== -1) {
+    outputY += isMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
+  }
+  manifest.push({ file, y: outputY });
+  lastScrollY = actualScrollY;
+
+  if (isMomentsJump) {
+    momentsHandled = true;
+    // Continue from where THIS frame's own content actually ends
+    // (effectiveTarget + one viewport), not momentsBounds.top+height -
+    // those two numbers rarely match exactly, and the gap between them
+    // would duplicate whatever comes right after Moments once both got
+    // pasted at their own output slot.
+    scrollTarget = effectiveTarget + VIEWPORT.height;
+  } else {
+    scrollTarget += VIEWPORT.height;
+  }
   i++;
-  if (y > scrollHeight + VIEWPORT.height * 2) break; // safety valve
 }
 
 writeFileSync(path.join(FRAMES_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
