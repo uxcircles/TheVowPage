@@ -108,13 +108,18 @@ function PhoneIcon() {
 const BENEFIT_ICONS = [ShareIcon, LeafIcon, ClipboardCheckIcon, MapPinIcon, EditIcon, PhoneIcon];
 
 // The zh homepage shows all 3 color themes, each as its own real demo
-// (/w/demo-{gold,rose,blue}). The en homepage shows a single UK-specific
-// demo instead (/w/demo-london, a real Scottish wedding shoot) - a
-// relatable example for that audience rather than the same Taiwan-shot
-// couple presented in English. It borrows the "blue" theme's palette
-// since the real photos' bouquet is blue-toned, but is a distinct wedding
-// from demo-blue (see ShowcaseEntry's slug field).
-const EN_SHOWCASE_ENTRIES: ShowcaseEntry[] = [{ theme: getClassicTheme("blue"), slug: "demo-london" }];
+// (/w/demo-{gold,rose,blue}). The en homepage shows UK-specific demos
+// instead (a real Scottish wedding shoot) - relatable examples for that
+// audience rather than the same Taiwan-shot couple presented in English.
+// /w/demo-london is the only one actually published under that slug (kept
+// as-is rather than renamed to avoid touching its URL/wedding record) -
+// its showcase images are named demo-blue-uk.webp/show-blue-uk.webp to
+// match the "blue" theme it borrows (the real photos' bouquet is
+// blue-toned) and to sit alongside the other *-uk assets, hence assetId
+// overriding what slug alone would derive (see ShowcaseEntry).
+const EN_SHOWCASE_ENTRIES: ShowcaseEntry[] = [
+  { theme: getClassicTheme("blue"), slug: "demo-london", assetId: "blue-uk" },
+];
 
 export function HomePageContent({ locale }: { locale: Locale }) {
   const showcaseEntries: ShowcaseEntry[] =

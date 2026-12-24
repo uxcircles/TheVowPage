@@ -16,7 +16,11 @@
 //   CAPTURE_SITE_URL=http://localhost:<port> node scripts/capture-demo-screenshot.mjs <slug> [locale]
 //
 // e.g. node scripts/capture-demo-screenshot.mjs demo-rose
-//      node scripts/capture-demo-screenshot.mjs demo-london en
+//
+// Not for demo-london specifically - its output filename doesn't match
+// its slug (demo-blue-uk.webp, not demo-london.webp) and it needs a real
+// scratch gesture on the ScratchCard canvas that this script doesn't do.
+// Use capture-demo-london.mjs for that one.
 
 import { chromium } from "playwright";
 import path from "node:path";

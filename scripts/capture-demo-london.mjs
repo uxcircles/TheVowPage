@@ -1,5 +1,8 @@
-// One-off capture for public/showcase/{demo,show}-london.webp - kept
-// separate from capture-showcase-screenshots.mjs because this demo needs
+// One-off capture for /w/demo-london (output filename is demo-blue-uk.webp
+// / show-blue-uk.webp, not demo-london.webp - the wedding's own slug/URL
+// wasn't renamed, only its showcase images, to match the "blue" theme it
+// borrows and the other *-uk demos) - kept separate from
+// capture-showcase-screenshots.mjs because this demo needs
 // extra steps the gold/rose/blue capture doesn't: an explicit locale=en
 // cookie (this wedding's primary_locale is "en", and a cookie-less
 // Playwright session otherwise defaults to zh), a real scratch gesture to

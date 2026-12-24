@@ -31,6 +31,6 @@ png_path = os.path.join(FRAMES_DIR, "stitched.png")
 canvas.save(png_path)
 print(f"stitched {len(manifest)} frames -> {width}x{total_height}")
 
-webp_path = os.path.join(OUT_DIR, "demo-london.webp")
+webp_path = os.path.join(OUT_DIR, "demo-blue-uk.webp")  # demo-london's showcase image, renamed to match its "blue" theme
 subprocess.run(["cwebp", "-q", "85", png_path, "-o", webp_path], check=True)
 print(f"saved {webp_path}")

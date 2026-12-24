@@ -31,6 +31,12 @@ export type ShowcaseEntry = {
    * UK showcase entry reuses the "blue" theme for its styling but points
    * at demo-london, not demo-blue). */
   slug: string;
+  /** Overrides the showcase image filenames (demo-{assetId}.webp,
+   * show-{assetId}.webp) when they shouldn't just be slug with its
+   * "demo-" prefix dropped - e.g. demo-london's images are named
+   * demo-blue-uk.webp/show-blue-uk.webp to match its "blue" theme and
+   * the other *-uk demos, without renaming the wedding's own slug/URL. */
+  assetId?: string;
 };
 
 function ShowcaseCard({
@@ -45,8 +51,9 @@ function ShowcaseCard({
   const { theme, slug } = entry;
   // Asset filenames drop the slug's "demo-" prefix (demo-gold -> gold.webp
   // / show-gold.webp) - kept as one derived value rather than repeating the
-  // same .replace() at each image's src.
-  const assetId = slug.replace(/^demo-/, "");
+  // same .replace() at each image's src. entry.assetId overrides this when
+  // the images aren't named to match the slug (see ShowcaseEntry).
+  const assetId = entry.assetId ?? slug.replace(/^demo-/, "");
   const [hovered, setHovered] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   // Real pointer-hover devices only - checked once on mount rather than

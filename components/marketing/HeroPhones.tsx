@@ -155,14 +155,17 @@ export function HeroPhones({
         >
           {/* The scrolling screenshot behind this phone's screen - zh shows
               demo-gold (matching the showcase section's own default), en
-              shows demo-london so the hero doesn't promise a Taiwan-shot
-              couple to a UK visitor and then show them one elsewhere.
-              width/height are real asset dimensions (not arbitrary), used
-              as load-time aspect hints - the two images aren't the same
-              height, so these have to switch together with the src. */}
+              shows demo-london's own screenshot (renamed demo-blue-uk.webp
+              to match its "blue" theme - the wedding's own slug/URL is
+              still demo-london, only its showcase image filenames changed)
+              so the hero doesn't promise a Taiwan-shot couple to a UK
+              visitor and then show them one elsewhere. width/height are
+              real asset dimensions (not arbitrary), used as load-time
+              aspect hints - the two images aren't the same height, so
+              these have to switch together with the src. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={locale === "en" ? "/showcase/demo-london.webp" : "/showcase/demo-gold.webp"}
+            src={locale === "en" ? "/showcase/demo-blue-uk.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
             width={375}
             height={locale === "en" ? 6575 : 6298}
