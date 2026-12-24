@@ -7,14 +7,14 @@ import type { Locale } from "./shared";
  * the app, needs to resolve to the variant matching the current locale -
  * (The blog index and posts follow the same scheme.) Otherwise an English-locale visitor clicking "Terms" from, say, the
  * login page would land on the Chinese-only /terms. */
-export type MarketingPath = "/" | "/terms" | "/privacy" | "/blog" | `/blog/${string}`;
+export type MarketingPath = "/" | "/terms" | "/privacy" | "/blog" | `/blog/${string}` | `/authors/${string}`;
 
 /** True for any path (in its bare, zh-shaped form) that has a static
  * zh/en pair - the three fixed pages plus the blog index and its posts.
  * Shared by proxy.ts and LanguageSwitcher so both agree on which URLs get
  * the /en treatment. */
 export function isMarketingPath(path: string): path is MarketingPath {
-  return path === "/" || path === "/terms" || path === "/privacy" || path === "/blog" || /^\/blog\/[a-z0-9-]+$/.test(path);
+  return path === "/" || path === "/terms" || path === "/privacy" || path === "/blog" || /^\/(blog|authors)\/[a-z0-9-]+$/.test(path);
 }
 
 export function marketingHref(path: MarketingPath, locale: Locale): string {

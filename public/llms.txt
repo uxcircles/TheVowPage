@@ -10,6 +10,8 @@ Key facts:
 - Invitations can be bilingual (Chinese/English), have a custom URL, and can be edited after publishing.
 - Chinese site at https://www.thevowpage.com/ ; English site at https://www.thevowpage.com/en
 
+Author: articles are written by Chun-Chuan Lin, founder of The Vow Page and UX CIRCLES (14 years in product design; London-based since 2017). Profile: https://www.thevowpage.com/en/authors/chun-chuan-lin
+
 ## Pages
 - [Home (中文)](https://www.thevowpage.com/): product overview, pricing and FAQ in Traditional Chinese
 - [Home (English)](https://www.thevowpage.com/en): product overview, pricing and FAQ in English

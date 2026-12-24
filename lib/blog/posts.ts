@@ -33,6 +33,8 @@ export type BlogPost = {
    * correct answer. */
   keyTakeaways: Record<Locale, string[]>;
   readingMinutes: Record<Locale, number>;
+  /** Author slug from lib/blog/authors.ts; defaults to DEFAULT_AUTHOR_SLUG. */
+  author?: string;
   keywords: Record<Locale, string[]>;
   content: Record<Locale, Block[]>;
   faqs: { question: Bilingual; answer: Bilingual }[];
@@ -887,7 +889,6 @@ export const blogCopy = {
   keyTakeaways: { zh: "重點摘要", en: "Key takeaways" },
   faqTitle: { zh: "常見問題", en: "Frequently asked questions" },
   published: { zh: "發布於", en: "Published" },
-  by: { zh: "The Vow Page 摯頁編輯團隊", en: "The Vow Page editorial team" },
   morePosts: { zh: "延伸閱讀", en: "More from the journal" },
   ctaTitle: { zh: "準備好做你們的電子喜帖了嗎？", en: "Ready to make your invitation?" },
   ctaBody: {

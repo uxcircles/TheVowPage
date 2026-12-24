@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { BLOG_POSTS } from "@/lib/blog/posts";
+import { AUTHORS } from "@/lib/blog/authors";
 
 type Entry = MetadataRoute.Sitemap[number];
 
@@ -34,6 +35,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: new Date(post.updatedAt),
         changeFrequency: "monthly",
         priority: 0.7,
+      }),
+    ),
+    ...AUTHORS.flatMap((author) =>
+      pair(`/authors/${author.slug}`, `/en/authors/${author.slug}`, {
+        lastModified: new Date(latestPost),
+        changeFrequency: "monthly",
+        priority: 0.4,
       }),
     ),
     ...pair("/terms", "/en/terms", { lastModified: now, changeFrequency: "yearly", priority: 0.3 }),
