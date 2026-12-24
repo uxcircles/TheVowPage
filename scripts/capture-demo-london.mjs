@@ -22,7 +22,11 @@
 //
 //   npm install --no-save playwright
 //   npx playwright install chromium
-//   npm run dev -- -p 3224  (in another terminal)
+//   npm run build && npx next start -p 3224  (in another terminal - NOT
+//     `npm run dev`: dev mode shows a position:fixed Next.js dev-tools
+//     badge in the corner, which gets baked into every one of this
+//     script's stitched frames at the same screen position, showing up
+//     as a small black circle repeated down the entire final image)
 //   node scripts/capture-demo-london.mjs
 //   (then stitch-demo-london.py converts the frames to the final .webp)
 

@@ -8,7 +8,11 @@
 //
 //   npm install --no-save playwright
 //   npx playwright install chromium
-//   npm run dev -- -p <port>  (in another terminal)
+//   npm run build && npx next start -p <port>  (in another terminal - NOT
+//     `npm run dev`: dev mode shows a position:fixed Next.js dev-tools
+//     badge in the corner, which gets baked into every one of this
+//     script's stitched frames at the same screen position, showing up
+//     as a small black circle repeated down the entire final image)
 //   CAPTURE_SITE_URL=http://localhost:<port> node scripts/capture-demo-screenshot.mjs <slug> [locale]
 //
 // e.g. node scripts/capture-demo-screenshot.mjs demo-rose
