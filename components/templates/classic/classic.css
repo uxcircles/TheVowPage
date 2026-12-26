@@ -539,7 +539,14 @@
 .classic .family-photo {
   width: 100%;
   max-width: 560px;
-  aspect-ratio: 4 / 3;
+  /* Portrait, not landscape - every family photo uploaded so far (all
+     the demo weddings included) is a vertical shot of the couple/family
+     standing, not a wide group shot. 4/3 was cropping roughly half the
+     photo's vertical content away under object-fit:cover; 3/4 keeps it
+     recognizably portrait while still being forgiving of a landscape
+     upload (crops in from the sides rather than need a near-exact
+     match). */
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   height: auto;
   box-shadow: 0 30px 60px -25px rgba(60, 53, 44, 0.3);
