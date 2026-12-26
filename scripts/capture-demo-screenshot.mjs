@@ -93,17 +93,34 @@ await page.addStyleTag({ content: ".fixed { display: none !important; }" });
 // the rest of the page captures several of its intermediate stacking
 // states - which, once stitched, all land at roughly the same screen
 // position and look like a pile of overlapping, mis-cropped photos.
-// Instead: scroll to exactly the point where progress===1 (the last
-// photo's slide-in transform only fully resolves to depthKeyframes[0],
-// its settled front-and-center position, right at progress 1 - short of
-// that it's still mid-slide, off-center). That point is NOT the
-// section's own bottom edge, though: .moments's sticky child
-// (.stack-viewport, height:100vh) only stays pinned to the viewport
-// while the section still has one more viewport's worth of height left
-// to scroll through (totalScrollable = section height - vh in
-// ClassicTemplate.tsx), so the jump target is top+height-viewport, not
-// top+height. Capture that one frame, then jump straight past the rest
-// of the section's scroll range.
+//
+// The "moments" eyebrow label and its divider illustration are NOT
+// inside .moments - they're separate siblings rendered right before it
+// (see ClassicTemplate.tsx). Jumping straight to a point deep inside
+// .moments's own scroll range skips over the real scroll distance the
+// label/divider occupy entirely - their .reveal IntersectionObserver
+// never fires (it only fires once a real scroll position brings them
+// into view), so they stay invisible.
+//
+// Fix: jump to the label's own top instead of anywhere inside .moments.
+// At that position .moments's progress is exactly 0 (scrollY - .moments
+// top === 0), where the first photo's transform is *already* fully
+// resolved to depthKeyframes[0] (its settled, centered, undistorted
+// state - see ClassicTemplate.tsx: at progress 0, e=1 and a=0 for photo
+// index 0) - not mid-slide, so nothing is cropped. Since the label sits
+// just above .moments, both land in the same single viewport-tall
+// capture. Then skip past .moments's entire remaining scroll range (its
+// own top + height) in one jump, rather than resuming at a normal
+// per-viewport cadence, which would otherwise capture several more
+// mid-animation stacking states before the deck settles.
+const titleBounds = await page.evaluate(() => {
+  const label = document.querySelector(".moments-label");
+  if (!label) return null;
+  const divider = label.previousElementSibling;
+  const topEl = divider && divider.classList.contains("section-divider") ? divider : label;
+  const rect = topEl.getBoundingClientRect();
+  return { top: rect.top + window.scrollY };
+});
 const momentsBounds = await page.evaluate(() => {
   const el = document.querySelector(".moments");
   if (!el) return null;
@@ -138,20 +155,22 @@ let scrollTarget = 0;
 let outputY = 0;
 let i = 0;
 let momentsHandled = false;
+let afterMomentsJump = false;
 while (true) {
   let effectiveTarget = scrollTarget;
   let isMomentsJump = false;
   if (
+    titleBounds &&
     momentsBounds &&
     !momentsHandled &&
     // Trigger as soon as this frame's own viewport-tall capture range
-    // would start overlapping the section, not just once scrollTarget
-    // itself has already landed inside it - otherwise the frame right
-    // before the jump still peeks at Moments' first photo mid-slide-in.
-    scrollTarget + VIEWPORT.height > momentsBounds.top &&
+    // would start overlapping the label, not just once scrollTarget
+    // itself has already landed on it - otherwise the frame right
+    // before the jump still peeks at the label/first photo mid-reveal.
+    scrollTarget + VIEWPORT.height > titleBounds.top &&
     scrollTarget < momentsBounds.top + momentsBounds.height
   ) {
-    effectiveTarget = Math.round(momentsBounds.top + momentsBounds.height - VIEWPORT.height);
+    effectiveTarget = Math.round(titleBounds.top);
     isMomentsJump = true;
   }
 
@@ -166,20 +185,32 @@ while (true) {
   if (actualScrollY === lastScrollY) break;
   const file = path.join(FRAMES_DIR, `frame_${String(i).padStart(3, "0")}.png`);
   await page.screenshot({ path: file });
+  // Two cases always advance the output by exactly one viewport
+  // regardless of real scroll distance: the Moments jump itself (it
+  // intentionally skips most of .moments's scroll range for a single
+  // frame), and the frame right after it (its real distance back to the
+  // jump frame is however far .moments's sticky range extended past the
+  // jump target - advancing by that much would leave a long stretch of
+  // blank output between the Moments photo and whatever comes right
+  // after it, since that scroll distance never corresponded to any real
+  // additional content on screen).
   if (lastScrollY !== -1) {
-    outputY += isMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
+    outputY += isMomentsJump || afterMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
   }
   manifest.push({ file, y: outputY });
   lastScrollY = actualScrollY;
+  afterMomentsJump = isMomentsJump;
 
   if (isMomentsJump) {
     momentsHandled = true;
-    // Continue from where THIS frame's own content actually ends
-    // (effectiveTarget + one viewport), not momentsBounds.top+height -
-    // those two numbers rarely match exactly, and the gap between them
-    // would duplicate whatever comes right after Moments once both got
-    // pasted at their own output slot.
-    scrollTarget = effectiveTarget + VIEWPORT.height;
+    // Resume from where .moments's sticky effect actually ends (its own
+    // top + height), not effectiveTarget + one viewport - the gap is
+    // still deep inside the sticky scroll range, and resuming there
+    // would fall back into the same per-viewport cadence that captures
+    // several more mid-animation stacking states before the deck
+    // settles, reintroducing the pile-of-overlapping-photos bug this
+    // whole jump exists to avoid.
+    scrollTarget = Math.round(momentsBounds.top + momentsBounds.height);
   } else {
     scrollTarget += VIEWPORT.height;
   }
