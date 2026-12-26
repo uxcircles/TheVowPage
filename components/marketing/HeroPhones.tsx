@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/shared";
 import { hero } from "@/lib/i18n/dictionaries/marketing";
 
@@ -162,13 +162,18 @@ export function HeroPhones({
               visitor and then show them one elsewhere. width/height are
               real asset dimensions (not arbitrary), used as load-time
               aspect hints - the two images aren't the same height, so
-              these have to switch together with the src. */}
+              these have to switch together with the src. --hero-pan-pct
+              (see globals.css's hero-screen-pan keyframes) also depends
+              on each image's own aspect ratio, so it switches here too -
+              recompute it (and these width/height attrs) whenever either
+              screenshot is regenerated with a different total height. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={locale === "en" ? "/showcase/demo-blue-uk.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
             width={375}
-            height={locale === "en" ? 6575 : 6298}
+            height={locale === "en" ? 6942 : 6298}
+            style={{ "--hero-pan-pct": locale === "en" ? "-85.92%" : "-84.48%" } as CSSProperties}
             className="block w-full animate-hero-screen-pan"
           />
         </PhoneScreen>

@@ -107,12 +107,18 @@ body {
 /* Hero phone screen: slowly pans a full-page screenshot from top to
    bottom (and back) so the whole invitation is visible over time inside
    the fixed phone-screen window, instead of just showing a cropped top
-   sliver. -84.48% is how far a 375x6298 screenshot (demo-gold.webp) has
-   to travel once its width is scaled to fill the screen cutout in
-   hero-phone-2.webp (measured from that PNG's transparent screen hole -
-   see git history); it stays a flat number rather than a live calc()
-   since both the image and the cutout scale together with the
-   container, so the ratio holds at any viewport width. */
+   sliver. The end position is how far the screenshot has to travel once
+   its width is scaled to fill the screen cutout in hero-phone-2.webp
+   (measured from that PNG's transparent screen hole - see git history);
+   it stays a flat number rather than a live calc() since both the image
+   and the cutout scale together with the container, so the ratio holds
+   at any viewport width. That flat number is specific to each
+   screenshot's own aspect ratio though (taller image = less relative
+   distance left to travel) - zh's demo-gold.webp (375x6298) and en's
+   demo-blue-uk.webp (375x6942) aren't the same height, so this reads
+   --hero-pan-pct instead of a hardcoded value; HeroPhones.tsx sets it
+   per-locale. -84.48% (demo-gold's own value) is the fallback only so
+   this doesn't break if that custom property is ever left unset. */
 @keyframes hero-screen-pan {
   0%,
   8% {
@@ -120,7 +126,7 @@ body {
   }
   92%,
   100% {
-    transform: translateY(-84.48%);
+    transform: translateY(var(--hero-pan-pct, -84.48%));
   }
 }
 .animate-hero-screen-pan {
