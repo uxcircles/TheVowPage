@@ -153,14 +153,12 @@ export function HeroPhones({
           rotateDeg={14}
           override={{ left: 0.085909, top: 0.024582, width: 0.890208, height: 0.950188 }}
         >
-          {/* The scrolling screenshot behind this phone's screen - zh shows
-              demo-gold (matching the showcase section's own default), en
-              shows demo-london's own screenshot (renamed demo-blue-uk.webp
-              to match its "blue" theme - the wedding's own slug/URL is
-              still demo-london, only its showcase image filenames changed)
-              so the hero doesn't promise a Taiwan-shot couple to a UK
-              visitor and then show them one elsewhere. width/height are
-              real asset dimensions (not arbitrary), used as load-time
+          {/* The scrolling screenshot behind this phone's screen - both
+              locales show the gold theme (keeps the hero consistent with
+              the showcase section's own default card), just the
+              UK-captured variant for en so the envelope hint/copy visible
+              mid-scroll reads in English rather than Chinese. width/height
+              are real asset dimensions (not arbitrary), used as load-time
               aspect hints - the two images aren't the same height, so
               these have to switch together with the src. --hero-pan-pct
               (see globals.css's hero-screen-pan keyframes) also depends
@@ -169,11 +167,11 @@ export function HeroPhones({
               screenshot is regenerated with a different total height. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={locale === "en" ? "/showcase/demo-blue-uk.webp" : "/showcase/demo-gold.webp"}
+            src={locale === "en" ? "/showcase/demo-gold-uk.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
             width={375}
-            height={locale === "en" ? 6942 : 6298}
-            style={{ "--hero-pan-pct": locale === "en" ? "-85.92%" : "-84.48%" } as CSSProperties}
+            height={locale === "en" ? 6575 : 6298}
+            style={{ "--hero-pan-pct": locale === "en" ? "-85.14%" : "-84.48%" } as CSSProperties}
             className="block w-full animate-hero-screen-pan"
           />
         </PhoneScreen>
@@ -206,12 +204,19 @@ export function HeroPhones({
           rotateDeg={14}
           override={{ left: 0.0196343, top: 0.024906, width: 0.908757, height: 0.949216 }}
         >
+          {/* zh shows the original env.webp capture; en needs its own
+              (env-en.webp, via scripts/capture-envelope-en.mjs) since
+              env.webp has the Chinese envelope hint ("點擊封蠟，拆開信封")
+              baked in - /w/[slug] ignores a wedding's own primary_locale
+              for real visitors (see that script's own comment), so there's
+              no way to get this image to say the right thing for both
+              locales other than capturing it twice. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/templates/classic/env.webp"
+            src={locale === "en" ? "/templates/classic/env-en.webp" : "/templates/classic/env.webp"}
             alt={hero.envelopeAlt[locale]}
-            width={500}
-            height={1083}
+            width={locale === "en" ? 375 : 500}
+            height={locale === "en" ? 812 : 1083}
             className="block h-full w-full object-cover animate-hero-screen-kenburns"
           />
         </PhoneScreen>
