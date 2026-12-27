@@ -127,6 +127,19 @@ const momentsBounds = await page.evaluate(() => {
   const rect = el.getBoundingClientRect();
   return { top: rect.top + window.scrollY, height: el.offsetHeight };
 });
+// .family-photo (classic.css: aspect-ratio 3/4, so shorter than
+// VIEWPORT.height at this width) can start appearing right at the very
+// bottom edge of one per-viewport frame and have already scrolled
+// completely past by the next - the normal cadence then never captures a
+// frame containing the whole thing, only a sliver of its top from
+// whichever frame it first peeked into. Same class of bug the Moments
+// jump exists for, just without a sticky deck to skip past afterward.
+const familyBounds = await page.evaluate(() => {
+  const el = document.querySelector(".family-photo");
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return { top: rect.top + window.scrollY, height: el.offsetHeight };
+});
 
 // Walk down the page one real viewport at a time, screenshotting each
 // position as its own frame (not fullPage) so every scroll-driven effect
@@ -156,10 +169,26 @@ let outputY = 0;
 let i = 0;
 let momentsHandled = false;
 let afterMomentsJump = false;
+let familyHandled = false;
+let afterFamilyJump = false;
 while (true) {
   let effectiveTarget = scrollTarget;
   let isMomentsJump = false;
+  let isFamilyJump = false;
   if (
+    familyBounds &&
+    !familyHandled &&
+    scrollTarget + VIEWPORT.height > familyBounds.top &&
+    scrollTarget < familyBounds.top + familyBounds.height
+  ) {
+    // Center the photo in the viewport so this one frame fully contains
+    // it regardless of exactly where it falls relative to the per-step
+    // grid - unlike the Moments jump, nothing needs skipping afterward,
+    // so scrollTarget's own cadence below is left untouched; this just
+    // inserts one extra, accurately-targeted frame into the sequence.
+    effectiveTarget = Math.max(0, Math.round(familyBounds.top + familyBounds.height / 2 - VIEWPORT.height / 2));
+    isFamilyJump = true;
+  } else if (
     titleBounds &&
     momentsBounds &&
     !momentsHandled &&
@@ -195,11 +224,13 @@ while (true) {
   // after it, since that scroll distance never corresponded to any real
   // additional content on screen).
   if (lastScrollY !== -1) {
-    outputY += isMomentsJump || afterMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
+    outputY += isMomentsJump || afterMomentsJump || isFamilyJump || afterFamilyJump ? VIEWPORT.height : actualScrollY - lastScrollY;
   }
   manifest.push({ file, y: outputY });
   lastScrollY = actualScrollY;
   afterMomentsJump = isMomentsJump;
+  afterFamilyJump = isFamilyJump;
+  if (isFamilyJump) familyHandled = true;
 
   if (isMomentsJump) {
     momentsHandled = true;
