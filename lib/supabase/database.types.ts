@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      guestbook_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          name: string
+          wedding_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          name: string
+          wedding_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          name?: string
+          wedding_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guestbook_messages_wedding_id_fkey"
+            columns: ["wedding_id"]
+            isOneToOne: false
+            referencedRelation: "weddings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guests: {
         Row: {
           created_at: string
@@ -23,6 +56,7 @@ export type Database = {
           rsvp_id: string | null
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -60,18 +94,22 @@ export type Database = {
         Row: {
           created_at: string
           email: string
+          follow_up_sent_at: string | null
           id: string
           locale: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
+          follow_up_sent_at?: string | null
           id?: string
           locale?: string
         }
         Update: {
           created_at?: string
           email?: string
+          follow_up_sent_at?: string | null
           id?: string
           locale?: string
         }
@@ -83,6 +121,7 @@ export type Database = {
           display_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -108,6 +147,7 @@ export type Database = {
           name: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           adults?: number
           attending: boolean
@@ -144,27 +184,34 @@ export type Database = {
       }
       wedding_photos: {
         Row: {
+          caption: string
           created_at: string
           id: string
           kind: string
           sort_order: number
           storage_path: string
+          title: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
+          caption?: string
           created_at?: string
           id?: string
           kind: string
           sort_order?: number
           storage_path: string
+          title?: string
           wedding_id: string
         }
         Update: {
+          caption?: string
           created_at?: string
           id?: string
           kind?: string
           sort_order?: number
           storage_path?: string
+          title?: string
           wedding_id?: string
         }
         Relationships: [
@@ -185,7 +232,7 @@ export type Database = {
           bride_name_en: string
           bride_parents: string
           bride_parents_relation: string
-          content_en: Json
+          content_en: NonNullable<Json>
           created_at: string
           dress_code: string
           event_date: string | null
@@ -202,7 +249,7 @@ export type Database = {
           paid_at: string | null
           plan: string
           primary_locale: string
-          schedule: Json
+          schedule: NonNullable<Json>
           seal: string
           show_dress_code: boolean
           show_family: boolean
@@ -211,6 +258,7 @@ export type Database = {
           slug: string
           status: string
           stripe_checkout_session_id: string | null
+          tagline: string
           template_id: string
           thanks_message: string
           theme: string
@@ -223,6 +271,7 @@ export type Database = {
           venue_name: string
           venue_name_en: string
         }
+        ComputedFields: never
         Insert: {
           bilingual_enabled?: boolean
           bride_label?: string
@@ -230,7 +279,7 @@ export type Database = {
           bride_name_en?: string
           bride_parents?: string
           bride_parents_relation?: string
-          content_en?: Json
+          content_en?: NonNullable<Json>
           created_at?: string
           dress_code?: string
           event_date?: string | null
@@ -247,7 +296,7 @@ export type Database = {
           paid_at?: string | null
           plan?: string
           primary_locale?: string
-          schedule?: Json
+          schedule?: NonNullable<Json>
           seal?: string
           show_dress_code?: boolean
           show_family?: boolean
@@ -256,6 +305,7 @@ export type Database = {
           slug: string
           status?: string
           stripe_checkout_session_id?: string | null
+          tagline?: string
           template_id?: string
           thanks_message?: string
           theme?: string
@@ -275,7 +325,7 @@ export type Database = {
           bride_name_en?: string
           bride_parents?: string
           bride_parents_relation?: string
-          content_en?: Json
+          content_en?: NonNullable<Json>
           created_at?: string
           dress_code?: string
           event_date?: string | null
@@ -292,7 +342,7 @@ export type Database = {
           paid_at?: string | null
           plan?: string
           primary_locale?: string
-          schedule?: Json
+          schedule?: NonNullable<Json>
           seal?: string
           show_dress_code?: boolean
           show_family?: boolean
@@ -301,6 +351,7 @@ export type Database = {
           slug?: string
           status?: string
           stripe_checkout_session_id?: string | null
+          tagline?: string
           template_id?: string
           thanks_message?: string
           theme?: string
@@ -320,7 +371,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_preview_leads_due_for_follow_up: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          id: string
+          locale: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
@@ -339,12 +397,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -368,11 +426,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -393,11 +451,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -418,11 +476,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -435,11 +493,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
