@@ -170,8 +170,8 @@ export function HeroPhones({
             src={locale === "en" ? "/showcase/demo-gold-uk.webp" : "/showcase/demo-gold.webp"}
             alt={hero.screenshotAlt[locale]}
             width={375}
-            height={locale === "en" ? 6575 : 6298}
-            style={{ "--hero-pan-pct": locale === "en" ? "-85.14%" : "-84.48%" } as CSSProperties}
+            height={locale === "en" ? 6575 : 6393}
+            style={{ "--hero-pan-pct": locale === "en" ? "-85.14%" : "-84.71%" } as CSSProperties}
             className="block w-full animate-hero-screen-pan"
           />
         </PhoneScreen>

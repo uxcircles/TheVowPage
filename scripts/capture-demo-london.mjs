@@ -136,6 +136,19 @@ const momentsBounds = await page.evaluate(() => {
   const rect = el.getBoundingClientRect();
   return { top: rect.top + window.scrollY, height: el.offsetHeight };
 });
+// .family-photo (classic.css: aspect-ratio 3/4, so shorter than
+// VIEWPORT.height at this width) can start appearing right at the very
+// bottom edge of one per-viewport frame and have already scrolled
+// completely past by the next - the normal cadence then never captures a
+// frame containing the whole thing, only a sliver of its top from
+// whichever frame it first peeked into. Same class of bug the Moments
+// jump exists for, just without a sticky deck to skip past afterward.
+const familyBounds = await page.evaluate(() => {
+  const el = document.querySelector(".family-photo");
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return { top: rect.top + window.scrollY, height: el.offsetHeight };
+});
 
 // Walk down the page one real viewport at a time, screenshotting each
 // position as its own frame (not fullPage) so every scroll-driven effect
@@ -154,33 +167,44 @@ let outputY = 0;
 let i = 0;
 let momentsHandled = false;
 let afterMomentsJump = false;
-while (true) {
-  let effectiveTarget = scrollTarget;
-  let isMomentsJump = false;
-  if (
-    titleBounds &&
-    momentsBounds &&
-    !momentsHandled &&
-    // Trigger as soon as THIS frame's own viewport-tall capture range
-    // would start overlapping the label, not just once scrollTarget
-    // itself has already landed on it - otherwise the frame right
-    // before the jump still peeks at the label/first photo mid-reveal.
-    scrollTarget + VIEWPORT.height > titleBounds.top &&
-    scrollTarget < momentsBounds.top + momentsBounds.height
-  ) {
-    effectiveTarget = Math.round(titleBounds.top);
-    isMomentsJump = true;
-  }
+let familyHandled = false;
 
-  await page.evaluate((target) => window.scrollTo(0, target), effectiveTarget);
+// Scrolls to `target`, waits for reveals to settle, force-finalizes any
+// still-animating opacity, and screenshots - shared by both the normal
+// per-viewport cadence and the family-photo extra-frame insert below, so
+// both get identical settle/force/bookkeeping treatment. Returns false
+// once scrollTo's clamping means this frame duplicates the last one (the
+// real end of the page).
+async function captureFrame(target, { isMomentsJump = false } = {}) {
+  await page.evaluate((t) => window.scrollTo(0, t), target);
   // .reveal's CSS transition is 1s (opacity+transform, classic.css) - wait
   // it out so each frame captures the settled state, not mid-fade.
   await page.waitForTimeout(1300);
+  // The schedule rows, calendar-CTA buttons, and footer photo/text aren't
+  // `.reveal` elements - ClassicTemplate.tsx drives their opacity/transform
+  // continuously from the current scroll position instead (see its
+  // `atMaxScroll`/`bandProgress` effect), fully visible only once each one
+  // has been scrolled up close to the top of the viewport. A frame taken
+  // while one of them is still lower in view - exactly where it needs to
+  // be to also still be in frame at all - genuinely does see it partway
+  // faded at that instant; there's no fixed "settled" wait to add. Force
+  // every element this reveal has touched (it always sets inline opacity)
+  // to its fully-revealed end state before capturing, same as the fullPage
+  // CSS does for `.reveal`.
+  await page.evaluate(() => {
+    document.querySelectorAll('[style*="opacity"]').forEach((el) => {
+      const style = el.style;
+      if (style.opacity !== "" && Number(style.opacity) < 1) style.opacity = "1";
+      if (style.transform && style.transform.includes("translateY")) {
+        style.transform = style.transform.replace(/translateY\([^)]*\)/, "translateY(0px)");
+      }
+    });
+  });
   const actualScrollY = await page.evaluate(() => window.scrollY);
   // scrollTo clamps past the max scroll position, so once we've reached
-  // the bottom, further iterations would land on the same actualScrollY
-  // as the last one - check and stop *before* capturing a duplicate frame.
-  if (actualScrollY === lastScrollY) break;
+  // the bottom, further calls would land on the same actualScrollY as the
+  // last one - check and stop *before* capturing a duplicate frame.
+  if (actualScrollY === lastScrollY) return false;
   const file = path.join(FRAMES_DIR, `frame_${String(i).padStart(3, "0")}.png`);
   await page.screenshot({ path: file });
   // Near the bottom, scrollTo clamps to the max scroll position, so the
@@ -199,13 +223,82 @@ while (true) {
   // jump target - advancing by that much would reintroduce a long
   // stretch of blank output between the Moments photo and whatever
   // comes right after it, since sticky scrolling doesn't correspond to
-  // any real additional content at that position).
+  // any real additional content at that position). The family-photo
+  // insert never needs this: it's a genuinely extra frame alongside the
+  // normal cadence (see below), not a replacement for any of it, so its
+  // own real scroll delta - however large or even negative, since it may
+  // land *before* the frame captured right before it - already keeps
+  // every frame's output position aligned with its real document
+  // position.
   if (lastScrollY !== -1) {
     outputY += isMomentsJump || afterMomentsJump ? VIEWPORT.height : actualScrollY - lastScrollY;
   }
   manifest.push({ file, y: outputY });
   lastScrollY = actualScrollY;
   afterMomentsJump = isMomentsJump;
+  i++;
+  return true;
+}
+
+while (true) {
+  let effectiveTarget = scrollTarget;
+  let isMomentsJump = false;
+  if (
+    titleBounds &&
+    momentsBounds &&
+    !momentsHandled &&
+    // Trigger as soon as THIS frame's own viewport-tall capture range
+    // would start overlapping the label, not just once scrollTarget
+    // itself has already landed on it - otherwise the frame right
+    // before the jump still peeks at the label/first photo mid-reveal.
+    scrollTarget + VIEWPORT.height > titleBounds.top &&
+    scrollTarget < momentsBounds.top + momentsBounds.height
+  ) {
+    effectiveTarget = Math.round(titleBounds.top);
+    isMomentsJump = true;
+  }
+
+  if (!(await captureFrame(effectiveTarget, { isMomentsJump }))) break;
+
+  // Family-photo extra frame: inserted *alongside* the normal cadence
+  // above, never instead of it - and deliberately captured *after* it,
+  // not before. An earlier version did this before the normal frame,
+  // which (a) silently dropped whatever real content the normal frame
+  // would have shown between the previous frame's bottom and this jump's
+  // own (centered, so not aligned to the per-step grid) target, seen in
+  // demo-gold-uk as a dropped blank gap over the groom's name/parents
+  // text, and (b) scrolled backward immediately before the normal frame
+  // right after it (jump target is always ahead of scrollTarget, so
+  // capturing normal-then-jump is a step forward, jump-then-normal is a
+  // step back) - Chromium visibly paints that backward-scrolled frame
+  // with the photo washed out/low-detail, seen in demo-gold (confirmed
+  // by hand in a real browser, not just Playwright - some
+  // decode/rasterization state tied to scroll direction, not opacity or
+  // timing, since forcing extra waits and animation frames didn't help).
+  // Running every capture in increasing scrollY order sidesteps it
+  // entirely, and still covers the same content: the normal frame at
+  // `scrollTarget` already captured whatever's above the photo, so only
+  // the photo itself still needs this extra, correctly-centered frame.
+  if (
+    familyBounds &&
+    !familyHandled &&
+    scrollTarget + VIEWPORT.height > familyBounds.top &&
+    scrollTarget < familyBounds.top + familyBounds.height &&
+    // Only needed when the normal frame just captured above didn't
+    // already fully contain the photo on its own - otherwise this frame
+    // and that one both show it in full, pasted one after the other in
+    // the output (demo-rose's family photo appeared twice this way: its
+    // normal cadence already captured it whole, so the inserted "fix"
+    // was itself the bug).
+    !(scrollTarget <= familyBounds.top && scrollTarget + VIEWPORT.height >= familyBounds.top + familyBounds.height)
+  ) {
+    // Center the photo in the viewport so this one frame fully contains
+    // it regardless of exactly where it falls relative to the per-step
+    // grid.
+    const centeredTarget = Math.max(0, Math.round(familyBounds.top + familyBounds.height / 2 - VIEWPORT.height / 2));
+    familyHandled = true;
+    if (!(await captureFrame(centeredTarget))) break;
+  }
 
   if (isMomentsJump) {
     momentsHandled = true;
@@ -220,7 +313,6 @@ while (true) {
   } else {
     scrollTarget += VIEWPORT.height;
   }
-  i++;
 }
 
 writeFileSync(path.join(FRAMES_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
